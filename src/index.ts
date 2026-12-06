@@ -1315,7 +1315,36 @@ export class Editor {
         new ModComments(this)
         new ModNavigator(this)
         this.mod.navigator.init()
+        this.updateFixedChromeOffset()
         new ModGrammar(this)
+    }
+
+    /**
+     * Publish the bottom edge of the sticky header + toolbar as
+     * `--fw-toolbar-bottom` on the editor root. Narrow screens wrap the
+     * toolbar, so fixed-position chrome (the margin-box column header and the
+     * mobile navigator panel) anchors to this measured value instead of a
+     * hard-coded pixel offset.
+     */
+    updateFixedChromeOffset(): void {
+        const update = () => {
+            const header = this.dom.querySelector("header") as HTMLElement
+            const toolbar = this.dom.querySelector("#toolbar") as HTMLElement
+            if (!header || !toolbar) {
+                return
+            }
+            const bottom = Math.max(
+                header.getBoundingClientRect().bottom,
+                toolbar.getBoundingClientRect().bottom
+            )
+            this.dom.style.setProperty("--fw-toolbar-bottom", `${bottom}px`)
+        }
+        update()
+        if (typeof ResizeObserver !== "undefined") {
+            const observer = new ResizeObserver(update)
+            observer.observe(this.dom.querySelector("header") as HTMLElement)
+            observer.observe(this.dom.querySelector("#toolbar") as HTMLElement)
+        }
     }
 
     async activateFidusPlugins(): Promise<void> {

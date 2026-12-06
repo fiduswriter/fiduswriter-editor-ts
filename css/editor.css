@@ -1268,17 +1268,13 @@ html[hc="a5"] #toolbar {
 
     #navigator-content {
         position: fixed;
-        top: 245px;
+        top: calc(var(--fw-toolbar-bottom, 239px) + 6px + 50px);
         right: 8px;
         left: 8px;
         width: auto !important;
         max-width: none !important;
         max-height: 60vh;
         border-radius: 8px;
-    }
-
-    .fw-editor.header-closed #navigator-content {
-        top: 114px;
     }
 
     #navigator-button {
@@ -1324,14 +1320,10 @@ html[hc="a5"] #toolbar {
 
     #margin-box-header {
         position: fixed !important;
-        top: 195px !important;
+        top: calc(var(--fw-toolbar-bottom, 239px) + 6px) !important;
         right: 8px;
         width: auto;
         margin-bottom: 6px;
-    }
-
-    .fw-editor.header-closed #margin-box-header {
-        top: 64px !important;
     }
 
     #margin-box-filter {
