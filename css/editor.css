@@ -1324,7 +1324,8 @@ html[hc="a5"] #toolbar {
         top: calc(var(--fw-toolbar-bottom, 239px) + 6px) !important;
         right: 8px;
         left: 8px;
-        width: auto;
+        width: auto !important;
+        margin-left: 0;
         margin-bottom: 6px;
         flex-wrap: wrap;
         align-items: flex-start;
