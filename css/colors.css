@@ -35,6 +35,10 @@
     --editor-navigator-scrollbar-background-color-hover: #0f0f0f;
     --editor-navigator-checkbox-color: #444444;
     --editor-navigator-focus-color: #dddddd;
+    /* Compact in-column navigator toggle (margin-box column header) */
+    --editor-navigator-toggle-background-color: #4a4a4a;
+    --editor-navigator-toggle-background-hover-color: #5c5c5c;
+    --editor-navigator-toggle-color: #ffffff;
 
     /* -----------------------------------------------------------------
      * Comments

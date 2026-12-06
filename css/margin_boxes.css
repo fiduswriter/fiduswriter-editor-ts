@@ -6,23 +6,43 @@
     margin-top: -0.5in;
 }
 
+/* Column header: the navigator toggle and the margin-box filter buttons form
+   one sticky row so the navigator can be opened from the column header. */
+#margin-box-column {
+    position: relative;
+}
+
+#margin-box-header {
+    position: sticky;
+    top: 225px;
+    z-index: 100;
+    display: flex;
+    align-items: stretch;
+    width: 220px;
+    margin-left: -3px;
+    gap: 4px;
+}
+
+.fw-editor.header-closed #margin-box-header {
+    top: 72px;
+}
+
 #margin-box-filter {
     height: 44px;
     z-index: 6;
     position: relative;
-    position: sticky;
-    width: 220px;
-    margin-bottom: 6px;
-    margin-left: -3px;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    margin: 0;
     display: flex;
     border: 2px solid var(--main-background-color);
     border-top: 0 none;
-    top: 225px;
 }
 
-.fw-editor.header-closed #margin-box-filter {
-    top: 72px;
-    z-index: 100;
+#navigator {
+    position: relative;
+    flex: 0 0 auto;
 }
 
 .margin-box-filter-button {

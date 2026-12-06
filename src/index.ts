@@ -1174,7 +1174,6 @@ export class Editor {
                 <nav id="headerbar"><div></div></nav>
                 <nav id="toolbar"><div></div></nav>
             </header>
-            <div id="navigator"></div>
             <div id="editor-content">
                 <div id="flow">
                     <div id="paper-editable">
@@ -1193,7 +1192,16 @@ export class Editor {
                 </div>
                 <nav id="selection-menu"><div></div></nav>
                 <div id="margin-box-column">
-                    <div id="margin-box-filter"></div>
+                    <div id="margin-box-header">
+                        <button id="navigator-button"
+                            aria-expanded="false"
+                            aria-label="${gettext("Toggle document navigator")}"
+                            title="${gettext("Document N̲avigator")}">
+                            <span class="navigator-arrow-icon"><i class="fa-solid fa-bars"></i></span>
+                        </button>
+                        <div id="navigator"></div>
+                        <div id="margin-box-filter"></div>
+                    </div>
                     <div id="margin-box-container"><div></div></div>
                 </div>
             </div>

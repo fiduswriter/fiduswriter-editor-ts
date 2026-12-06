@@ -541,12 +541,6 @@ export class ModNavigator {
                 <div id="navigator-filter" class="fw-hide" role="menu" aria-label="${gettext("Filter options")}">
                 </div>
             </div>
-            <button id="navigator-button"
-                aria-expanded="false"
-                aria-label="${gettext("Toggle document navigator")}"
-                title="${gettext("Document N̲avigator")}">
-                <span class="navigator-arrow-icon"><i class="fa-solid fa-scroll"></i></span>
-            </button>
             `
     }
 }

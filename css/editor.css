@@ -989,33 +989,35 @@ html[hc="a5"] #toolbar {
 /* Host pages that mount the editor below the viewport top (e.g. under an
    integration chrome bar) set --fw-fixed-top-offset to push the
    viewport-anchored fixed chrome down by the same amount. */
+/* Navigator flyout. The toggle (#navigator-button) lives in the header of the
+   margin-box column; this container only anchors the flyout panel so it opens
+   to the left of, and below, the toggle. */
 #navigator {
-    top: calc(var(--fw-fixed-top-offset, 0px) + 250px);
+    position: absolute;
+    top: 100%;
     left: 0;
-    position: fixed;
     z-index: 9;
 }
 
 #navigator-content {
-    position: fixed;
-    top: auto;
-    left: 0;
-    display: block;
+    position: absolute;
+    top: 8px;
+    right: 100%;
+    display: none;
     background-color: rgb(var(--editor-navigator-background-color));
-    min-width: 216px;
+    width: 260px;
     max-width: 480px;
     color: var(--editor-navigator-color);
-    padding: 15px 30px 15px 50px;
+    padding: 15px 30px 15px 20px;
     box-sizing: border-box;
     font-size: 13px;
     line-height: 1.2;
-    transform: translateX(-100%);
-    transition: transform 0.2s ease-out;
     overflow-y: auto;
+    border-radius: 8px;
 }
 
 #navigator.opened #navigator-content {
-    transform: translateX(0);
+    display: block;
 }
 
 #navigator-list {
@@ -1100,34 +1102,43 @@ html[hc="a5"] #toolbar {
     text-decoration: underline;
 }
 
+/* Compact toggle, part of the margin-box column header toolbar. */
 #navigator-button {
-    position: absolute;
-    left: 0;
-    top: 0;
-    display: block;
-    width: 42px;
-    height: 42px;
-    text-align: center;
-    line-height: 42px;
-    background-color: rgb(var(--editor-navigator-background-color));
+    flex: 0 0 44px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0 none;
+    border-radius: 8px;
+    background-color: var(--editor-navigator-toggle-background-color);
+    color: var(--editor-navigator-toggle-color);
     cursor: pointer;
-    z-index: 4;
 }
 
-#navigator.opened #navigator-button {
-    background-color: inherit;
+#navigator-button:hover {
+    background-color: var(--editor-navigator-toggle-background-hover-color);
+}
+
+#navigator-button:focus-visible {
+    outline: 2px solid var(--editor-navigator-toggle-color);
+    outline-offset: 2px;
+}
+
+#navigator-button[aria-expanded="true"] {
+    background-color: var(--editor-navigator-toggle-background-hover-color);
 }
 
 .navigator-arrow-icon {
-    color: var(--editor-navigator-color);
+    color: var(--editor-navigator-toggle-color);
+    font-size: 16px;
+    line-height: 1;
 }
 
 .navigator-arrow-icon i {
-    transition: all 0.5s 0.25s;
-}
-
-.rotate {
-    transform: rotate(180deg);
+    line-height: 1;
 }
 
 #navigator-filter-icon,
@@ -1247,18 +1258,19 @@ html[hc="a5"] #toolbar {
     }
 
     #navigator {
-        top: 195px;
         z-index: 90;
     }
 
-    #navigator-button {
-        width: 46px;
-        height: 46px;
-        line-height: 46px;
+    #navigator-content {
+        right: 100%;
+        width: min(260px, calc(100vw - 24px));
+        max-width: 260px;
     }
 
-    .fw-editor.header-closed #navigator {
-        top: 64px;
+    #navigator-button {
+        flex-basis: 46px;
+        width: 46px;
+        height: 46px;
     }
 
     .fw-editor.header-closed #editor-content {
@@ -1296,14 +1308,21 @@ html[hc="a5"] #toolbar {
         display: block;
     }
 
-    #margin-box-filter {
+    #margin-box-header {
         position: fixed !important;
         top: 195px !important;
         right: 8px;
+        width: auto;
+        margin-bottom: 6px;
     }
 
-    .fw-editor.header-closed #margin-box-filter {
+    .fw-editor.header-closed #margin-box-header {
         top: 64px !important;
+    }
+
+    #margin-box-filter {
+        position: relative !important;
+        top: auto !important;
     }
 
     #margin-box-column {
