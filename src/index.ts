@@ -1345,6 +1345,11 @@ export class Editor {
             observer.observe(this.dom.querySelector("header") as HTMLElement)
             observer.observe(this.dom.querySelector("#toolbar") as HTMLElement)
         }
+        // The toolbar wraps when the available width shrinks (container query),
+        // which a ResizeObserver on the elements alone does not always catch on
+        // the first paint after a breakpoint change.
+        window.addEventListener("resize", update)
+        requestAnimationFrame(update)
     }
 
     async activateFidusPlugins(): Promise<void> {
