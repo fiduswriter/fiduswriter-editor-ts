@@ -1257,14 +1257,28 @@ html[hc="a5"] #toolbar {
         margin-left: 8px;
     }
 
+    /* On narrow screens the navigator opens as a full-width panel that drops
+       below the sticky margin-box header instead of a side flyout (see the
+       design5 mobile screens). Both the anchor and the panel are fixed so the
+       panel can span the viewport width regardless of the flex row it lives
+       in. */
     #navigator {
         z-index: 90;
     }
 
     #navigator-content {
-        right: 100%;
-        width: min(260px, calc(100vw - 24px));
-        max-width: 260px;
+        position: fixed;
+        top: 245px;
+        right: 8px;
+        left: 8px;
+        width: auto !important;
+        max-width: none !important;
+        max-height: 60vh;
+        border-radius: 8px;
+    }
+
+    .fw-editor.header-closed #navigator-content {
+        top: 114px;
     }
 
     #navigator-button {
