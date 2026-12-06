@@ -1258,23 +1258,24 @@ html[hc="a5"] #toolbar {
     }
 
     /* On narrow screens the navigator opens as a full-width panel that drops
-       below the sticky margin-box header instead of a side flyout (see the
-       design5 mobile screens). Both the anchor and the panel are fixed so the
-       panel can span the viewport width regardless of the flex row it lives
-       in. */
+       below the sticky margin-box header (see the design5 mobile screens).
+       The header becomes a column so the filter row and the panel stack, and
+       the panel is a static block inside it, avoiding hand-computed offsets. */
     #navigator {
         z-index: 90;
+        position: static;
+        flex: 0 0 auto;
     }
 
     #navigator-content {
-        position: fixed;
-        top: calc(var(--fw-toolbar-bottom, 239px) + 6px + 50px);
-        right: 8px;
-        left: 8px;
-        width: auto !important;
+        position: static;
+        top: auto;
+        right: auto;
+        left: auto;
+        width: 100% !important;
         max-width: none !important;
         max-height: 60vh;
-        border-radius: 8px;
+        border-radius: 0 0 8px 8px;
     }
 
     #navigator-button {
@@ -1322,8 +1323,21 @@ html[hc="a5"] #toolbar {
         position: fixed !important;
         top: calc(var(--fw-toolbar-bottom, 239px) + 6px) !important;
         right: 8px;
+        left: 8px;
         width: auto;
         margin-bottom: 6px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: flex-end;
+    }
+
+    #margin-box-header > #navigator {
+        order: 1;
+        flex: 0 0 100%;
+    }
+
+    #margin-box-header > #navigator:not(.opened) {
+        flex-basis: 0;
     }
 
     #margin-box-filter {
