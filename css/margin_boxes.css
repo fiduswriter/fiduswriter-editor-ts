@@ -113,7 +113,8 @@
     margin: 2px 0 0;
     position: relative;
     padding: 0;
-    border: 0;
+    border: 1px solid var(--cs-light-border, #d7d7d7);
+    border-radius: 8px;
 }
 
 .margin-box {
