@@ -684,7 +684,26 @@ export class HeaderbarView {
         }
         // The header height changes when collapsing/expanding, so re-measure
         // the fixed-chrome offset that positions the document content below it.
-        requestAnimationFrame(() => this.editor.updateFixedChromeOffset?.())
+        // Set the variable directly here (the editor helper may not be
+        // reachable from every header instance) and repeat after layout.
+        const remeasure = () => {
+            const header = this.editor.dom.querySelector("header")
+            const toolbar = this.editor.dom.querySelector("#toolbar")
+            if (!header || !toolbar) {
+                return
+            }
+            const bottom = Math.max(
+                header.getBoundingClientRect().bottom,
+                toolbar.getBoundingClientRect().bottom
+            )
+            this.editor.dom.style.setProperty(
+                "--fw-toolbar-bottom",
+                `${bottom}px`
+            )
+        }
+        requestAnimationFrame(remeasure)
+        setTimeout(remeasure, 60)
+        setTimeout(remeasure, 300)
     }
 
     /**
