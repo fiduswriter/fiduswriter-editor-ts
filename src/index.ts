@@ -1342,18 +1342,29 @@ export class Editor {
         update()
         if (typeof ResizeObserver !== "undefined") {
             const observer = new ResizeObserver(update)
-            observer.observe(this.dom.querySelector("header") as HTMLElement)
-            observer.observe(this.dom.querySelector("#toolbar") as HTMLElement)
+            const headerEl = this.dom.querySelector("header")
+            const toolbarEl = this.dom.querySelector("#toolbar")
             const headerbar = this.dom.querySelector("#headerbar")
-            if (headerbar) {
-                observer.observe(headerbar)
-            }
+            if (headerEl) observer.observe(headerEl)
+            if (toolbarEl) observer.observe(toolbarEl)
+            if (headerbar) observer.observe(headerbar)
         }
         // The toolbar wraps when the available width shrinks (container query),
         // which a ResizeObserver on the elements alone does not always catch on
         // the first paint after a breakpoint change.
         window.addEventListener("resize", update)
+        window.addEventListener("load", update)
+        // Web fonts change the header height after the first paint, so the
+        // initial measurement is too small until they are ready.
+        if (typeof document !== "undefined" && document.fonts) {
+            document.fonts.ready.then(update).catch(() => {})
+        }
         requestAnimationFrame(update)
+        // A few delayed passes cover late layout (collab-driven header
+        // rendering, participants list, font swap) without an ongoing loop.
+        for (const delay of [50, 200, 500, 1000]) {
+            setTimeout(update, delay)
+        }
     }
 
     async activateFidusPlugins(): Promise<void> {
