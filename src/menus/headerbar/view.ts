@@ -171,6 +171,11 @@ export class HeaderbarView {
             return
         }
         const model = this.editor.menu.headerbarModel as HeaderbarModel
+        if (target.closest("#toggle-header-menu")) {
+            model.open = !model.open
+            this.update()
+            return
+        }
         if (target.closest("div#close-document-top a i.fa-times")) {
             // If the user is offline prevent the closing of the document.
             if (this.editor.app.isOffline()) {
@@ -382,7 +387,7 @@ export class HeaderbarView {
     }
 
     onKeydown(event: KeyboardEvent): void {
-        if (findTarget(event, "h1#document-title")) {
+        if (findTarget(event, "#document-title")) {
             return
         }
         let name = keyName(event)
@@ -440,10 +445,10 @@ export class HeaderbarView {
     }
 
     onKeyup(event: KeyboardEvent): void {
-        if (!findTarget(event, "h1#document-title")) {
+        if (!findTarget(event, "#document-title")) {
             return
         }
-        const docTitleEl = this.editor.dom.querySelector("h1#document-title")
+        const docTitleEl = this.editor.dom.querySelector("#document-title")
         if (
             !docTitleEl?.childNodes.length ||
             (docTitleEl.childNodes.length === 1 &&
@@ -558,7 +563,7 @@ export class HeaderbarView {
             return this.update()
         }
         const docTitleEl = this.editor.dom.querySelector(
-            "h1#document-title"
+            "#document-title"
         ) as HTMLElement | null
         if (!docTitleEl) {
             return
@@ -578,7 +583,7 @@ export class HeaderbarView {
     }
 
     onFocusout(event: FocusEvent): void {
-        if (!findTarget(event, "h1#document-title")) {
+        if (!findTarget(event, "#document-title")) {
             return
         }
         this.saveFileName()
@@ -604,7 +609,7 @@ export class HeaderbarView {
     update(): void {
         if (
             document.activeElement &&
-            document.activeElement.matches("h1#document-title")
+            document.activeElement.matches("#document-title")
         ) {
             return
         }
@@ -674,10 +679,7 @@ export class HeaderbarView {
 
     getHeaderHTML(): string {
         const model = this.editor.menu.headerbarModel as HeaderbarModel
-        if (!model.open) {
-            // header is closed
-            return "<div></div>"
-        }
+        const collapsed = !model.open
         const editorOnlyMode =
             this.editor.app.settings.EDITOR_ONLY_MODE === true
         let closeTop = ""
@@ -721,14 +723,32 @@ export class HeaderbarView {
         // at different sizes and heights, so if both render the header shows two
         // foxes stacked in its corner.
         const titleClass = logo ? ' class="host-logo"' : ""
+        const editable = !(
+            this.editor.app.isOffline() || !this.editor.pathEditable
+        )
+        // The path/name line (green, with a bookmark icon) and the document
+        // title are two separate elements. The path stays editable and keeps
+        // the id used by the save logic; the title is a read-only heading
+        // derived from the first body line.
         return `<div>
+            <button id="toggle-header-menu" type="button"
+                aria-label="${gettext("Open/close header menu")}"
+                title="${gettext("Open/close header menu")}">
+                <i class="fa-solid fa-angle-double-${collapsed ? "down" : "up"}"></i>
+            </button>
             ${closeTop}
             <div id="document-top">
-                ${logoHTML}
-                <h1 id="document-title"${titleClass}${this.editor.app.isOffline() || !this.editor.pathEditable ? "" : ' contenteditable="true"'}>${escapeText(this.getPathText())}</h1>
-                <nav id="header-navigation">
-                    ${this.getHeaderNavHTML()}
-                </nav>
+                <div id="document-top-center">
+                    ${collapsed ? "" : logoHTML}
+                    <div id="document-path-row"${collapsed ? ' class="fw-hide"' : ""}>
+                        <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
+                        <span id="document-title"${titleClass}${editable ? ' contenteditable="true"' : ""}>${escapeText(this.getPathText())}</span>
+                    </div>
+                    <h1 id="document-heading"${collapsed ? ' class="fw-hide"' : ""}>${escapeText(this.getTitle() || gettext("Untitled"))}</h1>
+                    <nav id="header-navigation">
+                        ${this.getHeaderNavHTML()}
+                    </nav>
+                </div>
                 ${this.getParticipantListHTML()}
             </div>
         </div>`

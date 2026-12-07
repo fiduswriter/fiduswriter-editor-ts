@@ -27,8 +27,18 @@
     top: 72px;
 }
 
+/* Dark icon bar holding the navigator (grid) toggle and the always-visible
+   section buttons (comments, tracking, info, warnings). */
+#margin-box-header {
+    background-color: var(--editor-margin-header-background-color);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+    align-items: center;
+}
+
 #margin-box-filter {
-    height: 44px;
+    height: 40px;
     z-index: 6;
     position: relative;
     flex: 1 1 auto;
@@ -36,8 +46,9 @@
     min-width: 0;
     margin: 0;
     display: flex;
-    border: 2px solid var(--main-background-color);
-    border-top: 0 none;
+    align-items: center;
+    gap: 2px;
+    border: 0 none;
 }
 
 #navigator {
@@ -47,21 +58,28 @@
 
 .margin-box-filter-button {
     flex: 1;
-    background-color: var(--cs-5-background);
-    color: var(--cs-5-text);
-    border-right: 1px solid var(--cs-5-border);
-    border-left: 1px solid var(--cs-5-border);
+    display: grid;
+    place-items: center;
+    height: 34px;
+    border: 0 none;
+    border-radius: 6px;
+    background-color: transparent;
+    color: var(--editor-margin-header-icon-color);
     position: relative;
     cursor: pointer;
+    font-size: 14px;
 }
 
 .margin-box-filter-button:hover {
-    background-color: var(--cs-5-background-hover);
+    background-color: var(--editor-margin-header-icon-active-background-color);
 }
 
 .margin-box-filter-button.fw-disabled {
-    background-color: var(--cs-disabled-background);
-    color: var(--cs-disabled);
+    color: var(--editor-margin-header-icon-muted-color);
+}
+
+.margin-box-filter-button.fw-disabled:hover {
+    background-color: transparent;
 }
 
 .fw-marginbox-options.fw-pulldown.fw-right {

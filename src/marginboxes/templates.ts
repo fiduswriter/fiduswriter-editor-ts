@@ -516,7 +516,6 @@ const trackTemplate = ({
 }
 
 export const marginboxFilterTemplate = ({
-    marginBoxes,
     filterOptions,
     pastParticipants
 }: {
@@ -524,123 +523,120 @@ export const marginboxFilterTemplate = ({
     filterOptions: MarginBoxFilterOptions
     pastParticipants: Participant[]
 }) => {
-    const comments = marginBoxes.find(box => box.type === "comment")
-    const tracks = marginBoxes.find(box =>
-        ["insertion", "deletion", "format_change", "block_change"].includes(
-            box.type
-        )
-    )
-    const help = marginBoxes.find(box => box.type === "help")
-    const warning = marginBoxes.find(box => box.type === "warning")
-    let filterHTML = ""
-    if (comments || filterOptions.commentsOnlyMajor) {
-        filterHTML += `<div id="margin-box-filter-comments" class="margin-box-filter-button${filterOptions.comments ? "" : " fw-disabled"}">
-            <span class="label">${gettext("Comments")}</span>
-            <span class="show-marginbox-options fa-solid fa-ellipsis-v"></span>
-            <div class="fw-marginbox-options fw-pulldown fw-right"><ul>
-                <li>
-                    <span class="fw-pulldown-item show-marginbox-options-submenu" title="${gettext("Author")}">
-                        ${gettext("Author")}
-                        <span class="fw-icon-right"><i class="fa-solid fa-caret-right"></i></span>
-                    </span>
-                    <div class="fw-pulldown marginbox-options-submenu">
-                        <ul>
-                            <li><span class="fw-pulldown-item margin-box-filter-comments-author${filterOptions.commentsAuthor === 0 ? " fw-selected" : ""}" data-id="0" title="${gettext("Show comments from all authors.")}">
-                                ${gettext("Any")}
-                            </span></li>
-                        ${pastParticipants
-                            .map(
-                                user => `<li><span class="fw-pulldown-item margin-box-filter-comments-author${filterOptions.commentsAuthor === user.id ? " fw-selected" : ""}" data-id="${user.id}" title="${gettext("Show comments of ")} ${escapeText(user.name)}">
-                                    ${escapeText(user.name)}
-                                </span></li>`
-                            )
-                            .join("")}
-                        </ul>
-                    </div>
-                </li>
-                <li>
-                    <span class="fw-pulldown-item show-marginbox-options-submenu" title="${gettext("Assignee")}">
-                        ${gettext("Assignee")}
-                        <span class="fw-icon-right"><i class="fa-solid fa-caret-right"></i></span>
-                    </span>
-                    <div class="fw-pulldown marginbox-options-submenu">
-                        <ul>
-                            <li><span class="fw-pulldown-item margin-box-filter-comments-assigned${filterOptions.assigned === 0 ? " fw-selected" : ""}" data-id="0" title="${gettext("Show comments from all authors.")}">
-                                ${gettext("Any/None")}
-                            </span></li>
-                        ${pastParticipants
-                            .map(
-                                user => `<li><span class="fw-pulldown-item margin-box-filter-comments-assigned${filterOptions.assigned === user.id ? " fw-selected" : ""}" data-id="${user.id}" title="${gettext("Show comments of ")} ${escapeText(user.name)}">
-                                    ${escapeText(user.name)}
-                                </span></li>`
-                            )
-                            .join("")}
-                        </ul>
-                    </div>
-                </li>
-                <li>
-                    <span class="fw-pulldown-item margin-box-filter-check">
-                        <input type="checkbox" class="fw-check fw-label-check"${filterOptions.commentsOnlyMajor ? " checked" : ""} id="margin-box-filter-comments-only-major">
-                        <label for="margin-box-filter-comments-only-major">${gettext("Only major comments")}</label>
-                    </span>
-                </li>
-                <li>
-                    <span class="fw-pulldown-item margin-box-filter-check">
-                        <input type="checkbox" class="fw-check fw-label-check"${filterOptions.commentsResolved ? " checked" : ""} id="margin-box-filter-comments-resolved">
-                        <label for="margin-box-filter-comments-resolved">${gettext("Resolved comments")}</label>
-                    </span>
-                </li>
-            </ul></div>
+    // All section buttons are always shown as icons in the dark margin-bar
+    // (design 5). A section with no content is rendered with the `fw-disabled`
+    // class so it is dimmed but still visible; clicking it is a no-op because
+    // the filter option toggles nothing when there is no matching content.
+    const disabled = (on?: boolean) => (on ? "" : " fw-disabled")
+
+    const commentsMenu = `<div class="fw-marginbox-options fw-pulldown fw-right"><ul>
+        <li>
+            <span class="fw-pulldown-item show-marginbox-options-submenu" title="${gettext("Author")}">
+                ${gettext("Author")}
+                <span class="fw-icon-right"><i class="fa-solid fa-caret-right"></i></span>
+            </span>
+            <div class="fw-pulldown marginbox-options-submenu">
+                <ul>
+                    <li><span class="fw-pulldown-item margin-box-filter-comments-author${filterOptions.commentsAuthor === 0 ? " fw-selected" : ""}" data-id="0" title="${gettext("Show comments from all authors.")}">
+                        ${gettext("Any")}
+                    </span></li>
+                ${pastParticipants
+                    .map(
+                        user => `<li><span class="fw-pulldown-item margin-box-filter-comments-author${filterOptions.commentsAuthor === user.id ? " fw-selected" : ""}" data-id="${user.id}" title="${gettext("Show comments of ")} ${escapeText(user.name)}">
+                            ${escapeText(user.name)}
+                        </span></li>`
+                    )
+                    .join("")}
+                </ul>
+            </div>
+        </li>
+        <li>
+            <span class="fw-pulldown-item show-marginbox-options-submenu" title="${gettext("Assignee")}">
+                ${gettext("Assignee")}
+                <span class="fw-icon-right"><i class="fa-solid fa-caret-right"></i></span>
+            </span>
+            <div class="fw-pulldown marginbox-options-submenu">
+                <ul>
+                    <li><span class="fw-pulldown-item margin-box-filter-comments-assigned${filterOptions.assigned === 0 ? " fw-selected" : ""}" data-id="0" title="${gettext("Show comments from all authors.")}">
+                        ${gettext("Any/None")}
+                    </span></li>
+                ${pastParticipants
+                    .map(
+                        user => `<li><span class="fw-pulldown-item margin-box-filter-comments-assigned${filterOptions.assigned === user.id ? " fw-selected" : ""}" data-id="${user.id}" title="${gettext("Show comments of ")} ${escapeText(user.name)}">
+                            ${escapeText(user.name)}
+                        </span></li>`
+                    )
+                    .join("")}
+                </ul>
+            </div>
+        </li>
+        <li>
+            <span class="fw-pulldown-item margin-box-filter-check">
+                <input type="checkbox" class="fw-check fw-label-check"${filterOptions.commentsOnlyMajor ? " checked" : ""} id="margin-box-filter-comments-only-major">
+                <label for="margin-box-filter-comments-only-major">${gettext("Only major comments")}</label>
+            </span>
+        </li>
+        <li>
+            <span class="fw-pulldown-item margin-box-filter-check">
+                <input type="checkbox" class="fw-check fw-label-check"${filterOptions.commentsResolved ? " checked" : ""} id="margin-box-filter-comments-resolved">
+                <label for="margin-box-filter-comments-resolved">${gettext("Resolved comments")}</label>
+            </span>
+        </li>
+    </ul></div>`
+
+    const trackMenu = `<div class="fw-marginbox-options fw-pulldown fw-right"><ul>
+        <li>
+            <span class="fw-pulldown-item show-marginbox-options-submenu" title="${gettext("Author")}">
+                ${gettext("Author")}
+                <span class="fw-icon-right"><i class="fa-solid fa-caret-right"></i></span>
+            </span>
+            <div class="fw-pulldown marginbox-options-submenu">
+                <ul>
+                    <li><span class="fw-pulldown-item margin-box-filter-track-author${filterOptions.trackAuthor === 0 ? " fw-selected" : ""}" data-id="0" title="${gettext("Show track changes from all authors.")}">
+                        ${gettext("Any")}
+                    </span></li>
+                ${pastParticipants
+                    .map(
+                        user => `<li><span class="fw-pulldown-item margin-box-filter-track-author${filterOptions.trackAuthor === user.id ? " fw-selected" : ""}" data-id="${user.id}" title="${gettext("Show track changes of ")} ${escapeText(user.name)}">
+                            ${escapeText(user.name)}
+                        </span></li>`
+                    )
+                    .join("")}
+                </ul>
+            </div>
+        </li>
+    </ul></div>`
+
+    const infoMenu = `<div class="fw-marginbox-options fw-pulldown fw-right"><ul>
+        <li>
+            <span class="fw-pulldown-item margin-box-filter-check">
+                <input type="checkbox" class="fw-check fw-label-check"${filterOptions.help ? " checked" : ""} id="margin-box-filter-info-help">
+                <label for="margin-box-filter-info-help">${gettext("Instructions")}</label>
+            </span>
+        </li>
+        <li>
+            <span class="fw-pulldown-item margin-box-filter-check">
+                <input type="checkbox" class="fw-check fw-label-check"${filterOptions.warning ? " checked" : ""} id="margin-box-filter-info-warning">
+                <label for="margin-box-filter-info-warning">${gettext("Warnings")}</label>
+            </span>
+        </li>
+    </ul></div>`
+
+    return `<div id="margin-box-filter-comments" class="margin-box-filter-button${disabled(filterOptions.comments)}" title="${gettext("Comments")}" aria-label="${gettext("Comments")}">
+            <i class="fa-solid fa-comment" aria-hidden="true"></i>
+            ${commentsMenu}
+        </div>
+        <div id="margin-box-filter-track" class="margin-box-filter-button${disabled(filterOptions.track)}" title="${gettext("Tracking")}" aria-label="${gettext("Tracking")}">
+            <i class="fa-solid fa-pen" aria-hidden="true"></i>
+            ${trackMenu}
+        </div>
+        <div id="margin-box-filter-info" class="margin-box-filter-button${disabled(filterOptions.info)}" title="${gettext("Informational")}" aria-label="${gettext("Informational")}">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            ${infoMenu}
+        </div>
+        <div id="margin-box-filter-warning" class="margin-box-filter-button" title="${gettext("Warnings")}" aria-label="${gettext("Warnings")}">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
         </div>`
-    }
-    if (tracks) {
-        filterHTML += `<div id="margin-box-filter-track" class="margin-box-filter-button${filterOptions.track ? "" : " fw-disabled"}">
-            <span class="label">${gettext("Tracking")}</span><span class="show-marginbox-options fa-solid fa-ellipsis-v"></span>
-            <div class="fw-marginbox-options fw-pulldown fw-right"><ul>
-                <li>
-                    <span class="fw-pulldown-item show-marginbox-options-submenu" title="${gettext("Author")}">
-                        ${gettext("Author")}
-                        <span class="fw-icon-right"><i class="fa-solid fa-caret-right"></i></span>
-                    </span>
-                    <div class="fw-pulldown marginbox-options-submenu">
-                        <ul>
-                            <li><span class="fw-pulldown-item margin-box-filter-track-author${filterOptions.trackAuthor === 0 ? " fw-selected" : ""}" data-id="0" title="${gettext("Show track changes from all authors.")}">
-                                ${gettext("Any")}
-                            </span></li>
-                        ${pastParticipants
-                            .map(
-                                user => `<li><span class="fw-pulldown-item margin-box-filter-track-author${filterOptions.trackAuthor === user.id ? " fw-selected" : ""}" data-id="${user.id}" title="${gettext("Show track changes of ")} ${escapeText(user.name)}">
-                                    ${escapeText(user.name)}
-                                </span></li>`
-                            )
-                            .join("")}
-                        </ul>
-                    </div>
-                </li>
-            </ul></div>
-        </div>`
-    }
-    if (help || warning) {
-        filterHTML += `<div id="margin-box-filter-info" class="margin-box-filter-button${filterOptions.info ? "" : " fw-disabled"}">
-            <span class="label">${gettext("Informational")}</span>
-            <span class="show-marginbox-options fa-solid fa-ellipsis-v"></span>
-            <div class="fw-marginbox-options fw-pulldown fw-right"><ul>
-                <li>
-                <span class="fw-pulldown-item margin-box-filter-check">
-                    <input type="checkbox" class="fw-check fw-label-check"${filterOptions.help ? " checked" : ""} id="margin-box-filter-info-help">
-                    <label for="margin-box-filter-info-help">${gettext("Instructions")}</label>
-                </span>
-                </li>
-                <li>
-                <span class="fw-pulldown-item margin-box-filter-check">
-                    <input type="checkbox" class="fw-check fw-label-check"${filterOptions.warning ? " checked" : ""} id="margin-box-filter-info-warning">
-                    <label for="margin-box-filter-info-warning">${gettext("Warnings")}</label>
-                </span>
-                </li>
-            </ul></div>
-        </div>`
-    }
-    return filterHTML
 }
 
 /** A template to display global document comments in the main column */

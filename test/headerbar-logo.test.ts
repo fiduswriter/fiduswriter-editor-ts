@@ -1,11 +1,11 @@
-// Regression test for the double fox: the header carries branding twice — the
-// editor's own fox-face CSS background on #document-top > h1 and a
-// host-supplied <img id="document-logo"> — and the two are drawn at the same
-// left offset at different heights, so a host that sets `logoUrl` used to show
-// *two* foxes stacked in the corner of the header. The view marks the title
-// with `.host-logo` exactly when it emits the logo element, and editor.css
-// suppresses the fox-face background for that class; this test pins both
-// halves so they cannot drift apart.
+// The design-5 header shows a single, centred host logo (or none), the green
+// editable path/name line and a separate read-only document heading. Earlier
+// the header carried branding twice -- a fox-face CSS background on the title
+// and a host <img> -- which drew two foxes in the corner. The fox-face
+// background is gone, so this test now pins the current structure: one logo
+// element when a host supplies one, the path line and heading as distinct
+// elements, and the title span carrying `.host-logo` exactly when the logo is
+// emitted.
 import {describe, test, expect} from "@jest/globals"
 import {readFileSync} from "fs"
 import {fileURLToPath} from "url"
@@ -45,6 +45,7 @@ function contextWithLogo(logoUrl: string | undefined) {
             mod: {collab: {participants: [{id: 1}]}}
         },
         getPathText: () => "My Document",
+        getTitle: () => "My Document",
         getHeaderNavHTML: HeaderbarView.prototype.getHeaderNavHTML,
         getParticipantListHTML: HeaderbarView.prototype.getParticipantListHTML,
         getAccessKeyHTML: HeaderbarView.prototype.getAccessKeyHTML
@@ -59,7 +60,7 @@ describe("header branding", () => {
     test("a host logo emits the logo element and marks the title", () => {
         const html = headerHTML("/fiduswriter-logo.png")
         expect(html).toContain('<img id="document-logo"')
-        expect(html).toContain('<h1 id="document-title" class="host-logo"')
+        expect(html).toContain('id="document-title" class="host-logo"')
     })
 
     test("without a host logo there is no logo element and no mark", () => {
@@ -68,14 +69,15 @@ describe("header branding", () => {
         expect(html).not.toContain("host-logo")
     })
 
-    test("the CSS suppresses the fox face exactly for the emitted class", () => {
+    test("the path line and document heading are separate elements", () => {
+        const html = headerHTML("")
+        expect(html).toContain('id="document-path-row"')
+        expect(html).toContain('id="document-heading"')
+        expect(html).toContain("fa-bookmark")
+    })
+
+    test("the header no longer paints a fox-face title background", () => {
         const css = readFileSync(join(pkgDir, "css", "editor.css"), "utf-8")
-        // The rule must key off the class the view emits ...
-        const rule = css.match(
-            /#document-top\s*>\s*h1\.host-logo\s*\{([^}]*)\}/
-        )
-        expect(rule).not.toBeNull()
-        // ... and must actually drop the background.
-        expect(rule![1]).toMatch(/background:\s*initial/)
+        expect(css).not.toMatch(/fidus_face\.avif/)
     })
 })

@@ -1197,7 +1197,7 @@ export class Editor {
                             aria-expanded="false"
                             aria-label="${gettext("Toggle document navigator")}"
                             title="${gettext("Document N̲avigator")}">
-                            <span class="navigator-arrow-icon"><i class="fa-solid fa-bars"></i></span>
+                            <span class="navigator-arrow-icon"><i class="fa-solid fa-table-cells"></i></span>
                         </button>
                         <div id="navigator"></div>
                         <div id="margin-box-filter"></div>

@@ -6,6 +6,23 @@
 
 :root {
     /* -----------------------------------------------------------------
+     * Editor header (design 5)
+     * ----------------------------------------------------------------- */
+    --editor-header-background-color: #e8e8e8;
+    --editor-header-border-color: #dcdcdc;
+    --editor-header-path-color: #2e7d32;
+    --editor-header-title-color: #1c1c1c;
+    --editor-header-pill-background-color: #ffffff;
+    --editor-header-pill-background-hover-color: #f2f2f2;
+    --editor-header-pill-text-color: #1c1c1c;
+    --editor-header-collapse-color: #1c1c1c;
+    /* Margin-box column header: dark icon bar */
+    --editor-margin-header-background-color: #3a3a3a;
+    --editor-margin-header-icon-color: #ffffff;
+    --editor-margin-header-icon-muted-color: #9a9a9a;
+    --editor-margin-header-icon-active-background-color: #5a5a5a;
+
+    /* -----------------------------------------------------------------
      * Chat
      * ----------------------------------------------------------------- */
     --chat-highlight-background-color: #6495ed;
