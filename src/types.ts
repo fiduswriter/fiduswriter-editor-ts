@@ -565,6 +565,7 @@ export type EditorPluginTuple =
 /** Main Editor instance shape used by modules, state plugins and menus. */
 export interface Editor {
     app: EditorApp
+    updateFixedChromeOffset?: () => void
     user: EditorUser
     editorPlugins: EditorPluginTuple[]
     citationDialogPlugins: EditorPluginTuple[] | null

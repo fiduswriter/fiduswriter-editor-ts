@@ -1,6 +1,6 @@
 {
     "name": "@fiduswriter/editor",
-    "version": "0.2.67",
+    "version": "0.2.68",
     "description": "Fidus Writer browser editor",
     "keywords": [
         "fiduswriter",
@@ -107,7 +107,7 @@
         "fast-xml-parser": "^5.0.0",
         "fastdom": "^1.0.12",
         "fix-utf8": "^2.0.1",
-        "fwtoolkit": "^1.0.13",
+        "fwtoolkit": "^1.0.14",
         "jszip": "^3.10.2",
         "lingotweaker-wasm": "^0.2.8",
         "mathml-to-latex": "^1.8.0",

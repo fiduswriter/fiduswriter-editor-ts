@@ -682,6 +682,9 @@ export class HeaderbarView {
         } else {
             this.editor.dom.classList.add("header-closed")
         }
+        // The header height changes when collapsing/expanding, so re-measure
+        // the fixed-chrome offset that positions the document content below it.
+        requestAnimationFrame(() => this.editor.updateFixedChromeOffset?.())
     }
 
     /**

@@ -525,17 +525,16 @@ math-field {
 #editor-content {
     display: flex;
     position: relative;
-    top: 225px;
+    /* Start below the fixed header and toolbar. The measured value updates
+       on collapse/resize so the collapsed header never overlaps the document
+       title. */
+    top: var(--fw-toolbar-bottom, 225px);
     max-width: 1600px;
     padding: 0.5in 54px 0 110px;
 }
 
 .fw-editor.header-closed #toolbar {
     padding-top: 12px;
-}
-
-.fw-editor.header-closed #editor-content {
-    top: 72px;
 }
 
 #flow .doc-bibliography {
@@ -1464,10 +1463,6 @@ html[hc="a5"] #toolbar {
         flex-basis: 46px;
         width: 46px;
         height: 46px;
-    }
-
-    .fw-editor.header-closed #editor-content {
-        top: 96px;
     }
 
     /* Show footnotes at bottom rather than next to main editor. */
