@@ -161,6 +161,13 @@ body.fw-editor #toolbar {
     cursor: text;
 }
 
+/* The id-based display:flex above outranks the generic .fw-hide, so the
+   collapsed state needs a matching id selector to hide the row. */
+#document-path-row.fw-hide,
+#document-heading.fw-hide {
+    display: none;
+}
+
 .document-path-icon {
     cursor: pointer;
 }
@@ -1109,6 +1116,49 @@ html[hc="a5"] #toolbar {
 /* Host pages that mount the editor below the viewport top (e.g. under an
    integration chrome bar) set --fw-fixed-top-offset to push the
    viewport-anchored fixed chrome down by the same amount. */
+/* Compact navigator toggle, part of the dark margin-box column icon bar. It
+   shares the colors and sizing of the filter icons. */
+#navigator-button {
+    flex: 0 0 34px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    padding: 0;
+    border: 0 none;
+    border-radius: 6px;
+    background-color: transparent;
+    color: var(--editor-margin-header-icon-color);
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#navigator-button:hover {
+    background-color: var(--editor-margin-header-icon-active-background-color);
+}
+
+#navigator-button:focus-visible {
+    outline: 2px solid var(--editor-margin-header-icon-color);
+    outline-offset: 2px;
+}
+
+#navigator-button[aria-expanded="true"] {
+    background-color: var(--editor-margin-header-icon-active-background-color);
+}
+
+.navigator-arrow-icon {
+    color: var(--editor-margin-header-icon-color);
+    font-size: 14px;
+    line-height: 1;
+}
+
+.navigator-arrow-icon i {
+    color: inherit;
+    line-height: 1;
+}
+
 /* Navigator flyout. The toggle (#navigator-button) lives in the header of the
    margin-box column; the panel opens below and left of it, aligned to the
    column's right edge (design 5). */
