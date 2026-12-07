@@ -115,7 +115,9 @@ const textPos = (doc, str) => {
     assert.strictEqual(newState, null)
 }
 
-// 5. Enter outside the title is not handled by this command.
+// 5. Enter in the body splits the paragraph (the keymap chains the standard
+// split commands after the title "next field" behaviour), including at the
+// very end of the paragraph's text.
 {
     const state = makeState([richtextPart("subtitle")])
     const bodyPos = textPos(state.doc, "subtitle text") + "subtitle text".length
@@ -123,8 +125,17 @@ const textPos = (doc, str) => {
         state.tr.setSelection(TextSelection.create(state.doc, bodyPos))
     )
     const {result, newState} = runEnter(bodyState)
-    assert.strictEqual(result, false)
-    assert.strictEqual(newState, null)
+    assert.strictEqual(result, true)
+    let paragraphs = 0
+    newState.doc.descendants(node => {
+        if (
+            node.type.name === "richtext_part" &&
+            node.attrs.id === "subtitle"
+        ) {
+            paragraphs = node.childCount
+        }
+    })
+    assert.strictEqual(paragraphs, 2)
 }
 
 // 6. A document consisting of only a title has no next field.
