@@ -1344,6 +1344,10 @@ export class Editor {
             const observer = new ResizeObserver(update)
             observer.observe(this.dom.querySelector("header") as HTMLElement)
             observer.observe(this.dom.querySelector("#toolbar") as HTMLElement)
+            const headerbar = this.dom.querySelector("#headerbar")
+            if (headerbar) {
+                observer.observe(headerbar)
+            }
         }
         // The toolbar wraps when the available width shrinks (container query),
         // which a ResizeObserver on the elements alone does not always catch on
