@@ -232,7 +232,6 @@ body.fw-editor {
 #header-navigation .header-nav-item {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
     height: 36px;
     padding: 0 16px;
     border-radius: 18px;
@@ -246,11 +245,19 @@ body.fw-editor {
 }
 
 #header-navigation .header-nav-item::after {
-    content: "\f078";
+    content: "\\f078";
     font-family: "Font Awesome 6 Free", "Font Awesome 5 Free", sans-serif;
     font-weight: 900;
     font-size: 10px;
+    margin-left: 6px;
     opacity: 0.6;
+}
+
+/* The access-key underline must not introduce spacing between letters within
+   a pill label (the pill is not a flex row of individual glyphs). */
+#header-navigation .header-nav-item .fw-access-key {
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 .fw-pulldown-item.fw-cursor {
