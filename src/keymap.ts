@@ -1,8 +1,12 @@
 import {
     chainCommands,
+    createParagraphNear,
     deleteSelection,
     joinBackward,
+    liftEmptyBlock,
+    newlineInCode,
     selectNodeBackward,
+    splitBlock,
     toggleMark
 } from "prosemirror-commands"
 import {redo, undo} from "prosemirror-history"
@@ -111,7 +115,19 @@ export const buildEditorKeymap = (schema: Schema) => {
         return true
     }
     const editorKeymap: Record<string, Command> = {
-        Enter: moveCaretToNextField,
+        // Enter at the end of the title moves to the next field; everywhere
+        // else it splits the current paragraph exactly like the standard
+        // baseKeymap chain. Binding it explicitly (rather than relying on
+        // the fall-through to baseKeymap) keeps Enter reliable at the very
+        // end of the last block, where some browsers/handlers otherwise
+        // claim the key without splitting.
+        Enter: chainCommands(
+            moveCaretToNextField,
+            newlineInCode,
+            createParagraphNear,
+            liftEmptyBlock,
+            splitBlock
+        ),
         Backspace: (state: EditorState, dispatch, view?: EditorView) =>
             backspace(
                 state,

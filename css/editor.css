@@ -705,6 +705,7 @@ span.delete {
     bottom: 50px;
     color: var(--cs-white-text);
     background-color: var(--cs-white-background);
+    border: 1px solid var(--cs-light-border, #e2e2e2);
 }
 
 #flow.fw-hide {
