@@ -244,10 +244,7 @@ body.fw-editor {
     white-space: nowrap;
 }
 
-#header-navigation .header-nav-item::after {
-    content: "\\f078";
-    font-family: "Font Awesome 6 Free", "Font Awesome 5 Free", sans-serif;
-    font-weight: 900;
+#header-navigation .header-nav-item > .fa-chevron-down {
     font-size: 10px;
     margin-left: 6px;
     opacity: 0.6;

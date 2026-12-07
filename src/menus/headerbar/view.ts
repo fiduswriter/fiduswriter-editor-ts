@@ -790,6 +790,7 @@ export class HeaderbarView {
                           role="menuitem"
                           aria-haspopup="true">
                         ${this.getAccessKeyHTML(menu.title as string, menu.keys?.slice(-1))}
+                        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                     </span>
                     ${menu.open ? this.getMenuHTML(menu) : ""}
                 </div>
