@@ -82,7 +82,18 @@ export const buildEditorKeymap = (schema: Schema) => {
             return false
         }
         const $from = selection.$from
+        // Restrict to the document's first child, which is the title. Checking
+        // the node type alone is not enough: a richtext part could, in a
+        // custom schema, reuse the title node type, and any such block must
+        // still get a normal paragraph split.
+        const firstChild = state.doc.firstChild
+        const inTitle =
+            firstChild &&
+            firstChild.type === schema.nodes.title &&
+            $from.depth >= 1 &&
+            $from.before(1) === 0
         if (
+            !inTitle ||
             $from.parent.type !== schema.nodes.title ||
             $from.parentOffset < $from.parent.content.size
         ) {
