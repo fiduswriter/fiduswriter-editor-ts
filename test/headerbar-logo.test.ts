@@ -45,6 +45,8 @@ function contextWithLogo(logoUrl: string | undefined) {
             mod: {collab: {participants: [{id: 1}]}}
         },
         getPathText: () => "My Document",
+        getFolderPath: () => "folder 1/folder 2",
+        getFileName: () => "My Document",
         getTitle: () => "My Document",
         getHeaderNavHTML: HeaderbarView.prototype.getHeaderNavHTML,
         getParticipantListHTML: HeaderbarView.prototype.getParticipantListHTML,
@@ -57,15 +59,16 @@ function headerHTML(logoUrl: string | undefined): string {
 }
 
 describe("header branding", () => {
-    test("a host logo emits the logo element and marks the title", () => {
+    test("a host logo is used and marks the title", () => {
         const html = headerHTML("/fiduswriter-logo.png")
-        expect(html).toContain('<img id="document-logo"')
-        expect(html).toContain('id="document-title" class="host-logo"')
+        expect(html).toContain('src="/fiduswriter-logo.png"')
+        expect(html).toContain('id="document-path" class="host-logo"')
     })
 
-    test("without a host logo there is no logo element and no mark", () => {
+    test("without a host logo the editor fox is shown and no mark", () => {
         const html = headerHTML("")
-        expect(html).not.toContain('id="document-logo"')
+        expect(html).toContain('<img id="document-logo"')
+        expect(html).toContain("fidus_face.avif")
         expect(html).not.toContain("host-logo")
     })
 
@@ -73,7 +76,7 @@ describe("header branding", () => {
         const html = headerHTML("")
         expect(html).toContain('id="document-path-row"')
         expect(html).toContain('id="document-heading"')
-        expect(html).toContain("fa-bookmark")
+        expect(html).toContain("fa-folder")
     })
 
     test("the header no longer paints a fox-face title background", () => {

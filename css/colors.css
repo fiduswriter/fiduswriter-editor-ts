@@ -8,6 +8,7 @@
     /* -----------------------------------------------------------------
      * Editor header (design 5)
      * ----------------------------------------------------------------- */
+    --editor-page-background-color: #ffffff;
     --editor-header-background-color: #e8e8e8;
     --editor-header-border-color: #dcdcdc;
     --editor-header-path-color: #2e7d32;

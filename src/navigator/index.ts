@@ -142,6 +142,28 @@ export class ModNavigator {
         })
 
         this.editor.dom
+            .querySelector("#navigator-filter")
+            ?.addEventListener("change", () => {
+                // Toggling a heading level re-filters the list live; the
+                // filter stays open as an overlay (design 5).
+                this.defaultFilters = []
+                this.editor.dom
+                    .querySelectorAll<HTMLInputElement>(
+                        "#navigator-filter input[type='checkbox']"
+                    )
+                    .forEach(item => {
+                        if (item.checked) {
+                            this.defaultFilters.push(item.id)
+                        }
+                    })
+                const navigatorListEl =
+                    document.getElementById("navigator-list")
+                if (navigatorListEl) {
+                    navigatorListEl.innerHTML = this.populateNavigator() || ""
+                }
+            })
+
+        this.editor.dom
             .querySelector("#navigator-list")
             ?.addEventListener("mouseover", () => {
                 this.editor.dom.classList.add("no-scroll")
@@ -404,9 +426,11 @@ export class ModNavigator {
         ) {
             return
         }
+        // The filter appears as an overlay card; the heading list stays
+        // visible underneath (design 5).
         navigatorFilterEl.classList.remove("fw-hide")
-        navigatorFilterBackEl.classList.remove("fw-hide")
-        navigatorListEl.classList.add("fw-hide")
+        navigatorFilterBackEl.classList.add("fw-hide")
+        navigatorListEl.classList.remove("fw-hide")
         navigatorFilterIconEl.classList.add("fw-hide")
         //populating the filter list
         navigatorFilterEl.innerHTML = this.populateNavFilter()
@@ -518,7 +542,13 @@ export class ModNavigator {
             ${items
                 .map(item => {
                     const level = item.type.name.substr(-1)
-                    const className = item.class ? ` class="${item.class}"` : ""
+                    const extra = [
+                        item.class,
+                        item.id === "title" ? "navigator-title" : ""
+                    ]
+                        .filter(Boolean)
+                        .join(" ")
+                    const className = extra ? ` class="${extra}"` : ""
                     return `<h${level}${className}><a href="#${item.id}" tabindex="0">${escapeText(item.textContent)}</a></h${level}>`
                 })
                 .join("")}`
@@ -533,7 +563,7 @@ export class ModNavigator {
                     </button>
                     <h1 id="navigator-header" class="header">${gettext("Document Navigator")}</h1>
                     <button id="navigator-filter-icon" aria-label="${gettext("Navigator settings")}" tabindex="0">
-                        <i class="fa-solid fa-cog"></i>
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
                     </button>
                 </div>
                 <div id="navigator-list" role="navigation" aria-label="${gettext("Document headings")}">

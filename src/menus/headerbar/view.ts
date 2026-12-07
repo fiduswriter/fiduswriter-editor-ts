@@ -4,9 +4,9 @@ import type {EditorView} from "prosemirror-view"
 import {
     addAlert,
     avatarTemplate,
-    cleanPath,
     escapeText,
-    findTarget
+    findTarget,
+    staticUrl
 } from "fwtoolkit"
 
 import type {Editor} from "../../types.js"
@@ -175,6 +175,26 @@ export class HeaderbarView {
             model.open = !model.open
             this.update()
             return
+        }
+        // Clicking the folder icon focuses the editable path field.
+        if (
+            target.closest("#document-path-row") &&
+            !target.closest("#document-path[contenteditable='true']")
+        ) {
+            const pathEl = this.editor.dom.querySelector(
+                "#document-path[contenteditable='true']"
+            ) as HTMLElement | null
+            if (pathEl) {
+                pathEl.focus()
+                // Place the caret at the end.
+                const range = document.createRange()
+                range.selectNodeContents(pathEl)
+                range.collapse(false)
+                const sel = window.getSelection()
+                sel?.removeAllRanges()
+                sel?.addRange(range)
+                return
+            }
         }
         if (target.closest("div#close-document-top a i.fa-times")) {
             // If the user is offline prevent the closing of the document.
@@ -387,7 +407,10 @@ export class HeaderbarView {
     }
 
     onKeydown(event: KeyboardEvent): void {
-        if (findTarget(event, "#document-title")) {
+        if (
+            findTarget(event, "#document-path") ||
+            findTarget(event, "#document-heading")
+        ) {
             return
         }
         let name = keyName(event)
@@ -445,10 +468,15 @@ export class HeaderbarView {
     }
 
     onKeyup(event: KeyboardEvent): void {
-        if (!findTarget(event, "#document-title")) {
+        const target = findTarget(event, "#document-path")
+            ? "#document-path"
+            : findTarget(event, "#document-heading")
+              ? "#document-heading"
+              : null
+        if (!target) {
             return
         }
-        const docTitleEl = this.editor.dom.querySelector("#document-title")
+        const docTitleEl = this.editor.dom.querySelector(target)
         if (
             !docTitleEl?.childNodes.length ||
             (docTitleEl.childNodes.length === 1 &&
@@ -557,18 +585,21 @@ export class HeaderbarView {
         return `${escapeText(title.substring(0, index))}<span class="fw-access-key">${escapeText(title.charAt(index))}</span>${escapeText(title.substring(index + 1))}`
     }
 
-    saveFileName(): void {
+    /** Persist an edited folder path (span#document-path). */
+    saveFolderPath(): void {
         if (this.editor.app.isOffline()) {
-            // We are offline. Just reset.
             return this.update()
         }
-        const docTitleEl = this.editor.dom.querySelector(
-            "#document-title"
+        const el = this.editor.dom.querySelector(
+            "#document-path"
         ) as HTMLElement | null
-        if (!docTitleEl) {
+        if (!el) {
             return
         }
-        const path = cleanPath(this.getTitle(), docTitleEl.innerText.trim())
+        // Normalise to a leading/trailing-slashed folder path.
+        let folder = el.innerText.trim().replace(/^\/+|\/+$/g, "")
+        folder = folder.replace(/\/{2,}/g, "/")
+        const path = folder ? `/${folder}/` : "/"
         this.editor.docInfo.path = path
         this.editor.onPathChange?.(path)
         if (this.editor.ws) {
@@ -582,11 +613,40 @@ export class HeaderbarView {
         this.update()
     }
 
-    onFocusout(event: FocusEvent): void {
-        if (!findTarget(event, "#document-title")) {
+    /** Persist an edited file name (h1#document-heading) by replacing the
+     * text of the document's first block. */
+    saveFileName(): void {
+        if (this.editor.app.isOffline()) {
+            return this.update()
+        }
+        const el = this.editor.dom.querySelector(
+            "#document-heading"
+        ) as HTMLElement | null
+        if (!el) {
             return
         }
-        this.saveFileName()
+        const name = el.innerText.replace(/\r?\n|\r/g, " ").trim()
+        if (!name) {
+            return this.update()
+        }
+        const view = this.editor.view
+        const firstBlock = view.state.doc.firstChild
+        if (!firstBlock || firstBlock.textContent === name) {
+            return this.update()
+        }
+        const start = 0
+        const end = firstBlock.nodeSize - 1
+        const tr = view.state.tr.insertText(name, start + 1, end)
+        view.dispatch(tr)
+        this.update()
+    }
+
+    onFocusout(event: FocusEvent): void {
+        if (findTarget(event, "#document-path")) {
+            this.saveFolderPath()
+        } else if (findTarget(event, "#document-heading")) {
+            this.saveFileName()
+        }
     }
 
     checkKeys(
@@ -609,7 +669,7 @@ export class HeaderbarView {
     update(): void {
         if (
             document.activeElement &&
-            document.activeElement.matches("#document-title")
+            document.activeElement.matches("#document-path, #document-heading")
         ) {
             return
         }
@@ -666,6 +726,20 @@ export class HeaderbarView {
         return text
     }
 
+    /** Folder structure only, e.g. "folder 1/folder 2". Shows "/" at the root
+     * (short and clickable). This is what span#document-path shows and
+     * edits. */
+    getFolderPath(): string {
+        const folder = this.editor.docInfo.path.replace(/^\/+|\/+$/g, "")
+        return folder || "/"
+    }
+
+    /** The file name, i.e. the document's first line. What h1#document-heading
+     * shows and edits. */
+    getFileName(): string {
+        return this.getTitle() || gettext("Untitled")
+    }
+
     getTitle(): string {
         const doc = this.editor.view.state.doc
         let title = ""
@@ -712,12 +786,12 @@ export class HeaderbarView {
         // A host-supplied logo, rendered before the document title. Hosts that
         // have no branding (the Django backend puts its own in the page chrome)
         // leave this unset and get no empty element.
+        // A host-supplied logo replaces the editor's own fox branding. Without
+        // one, the fox face is shown centred above the path line.
         const logo = this.editor.app.settings.LOGO_URL
-        const logoHTML = logo
-            ? `<img id="document-logo" src="${escapeText(
-                  logo
-              )}" alt="${escapeText(gettext("Fidus Writer"))}" />`
-            : ""
+        const logoHTML = `<img id="document-logo" src="${escapeText(
+            logo || staticUrl("img/fidus_face.avif")
+        )}" alt="${escapeText(gettext("Fidus Writer"))}" />`
         // The fox-face background on the title is the editor's own branding; a
         // host logo *replaces* it. The two are drawn at the same left offset but
         // at different sizes and heights, so if both render the header shows two
@@ -741,10 +815,10 @@ export class HeaderbarView {
                 <div id="document-top-center">
                     ${collapsed ? "" : logoHTML}
                     <div id="document-path-row"${collapsed ? ' class="fw-hide"' : ""}>
-                        <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
-                        <span id="document-title"${titleClass}${editable ? ' contenteditable="true"' : ""}>${escapeText(this.getPathText())}</span>
+                        <i class="fa-solid fa-folder document-path-icon" aria-hidden="true"></i>
+                        <span id="document-path"${titleClass}${editable ? ' contenteditable="true"' : ""}>${escapeText(this.getFolderPath())}</span>
                     </div>
-                    <h1 id="document-heading"${collapsed ? ' class="fw-hide"' : ""}>${escapeText(this.getTitle() || gettext("Untitled"))}</h1>
+                    <h1 id="document-heading"${collapsed ? ' class="fw-hide"' : ""}${editable ? ' contenteditable="true"' : ""} data-placeholder="${escapeText(gettext("Untitled"))}">${escapeText(this.getFileName())}</h1>
                     <nav id="header-navigation">
                         ${this.getHeaderNavHTML()}
                     </nav>
