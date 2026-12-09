@@ -367,11 +367,12 @@ body.fw-editor #toolbar {
     opacity: 0.5;
 }
 
-/* Collapse toggle, far left. */
+/* Collapse toggle, far left. Aligned with the pill row at the lower edge of
+   the header (both expanded and collapsed), per the design-5 screens. */
 #toggle-header-menu {
     position: absolute;
     left: 16px;
-    top: 12px;
+    bottom: 12px;
     display: grid;
     place-items: center;
     width: 40px;
@@ -558,10 +559,10 @@ body.fw-editor #toolbar {
 .editor-toolbar div.info {
     /* max-width: 90px; */
     min-width: 62px;
-    color: var(--cs-white-text);
-    background-color: var(--cs-white-background);
+    color: var(--fw-text-inverse);
+    background-color: var(--fw-brand);
     text-shadow: none;
-    border-color: var(--cs-white-border);
+    border-color: transparent;
     height: 46px;
     line-height: 46px;
     padding: 0 10px;
@@ -575,6 +576,11 @@ body.fw-editor #toolbar {
     white-space: nowrap;
     margin-right: 6px;
     text-align: center;
+}
+
+.editor-toolbar div.info:hover {
+    background-color: var(--fw-brand-hover);
+    color: var(--fw-text-inverse);
 }
 
 .editor-toolbar div.multi-buttons {
@@ -631,6 +637,36 @@ body.fw-editor #toolbar {
 .editor-toolbar .fw-button,
 .editor-selection-menu .fw-button {
     border-width: 0;
+}
+
+/* Toolbar pills use a light-grey fill without a border (design-5 editor
+   screens). These override the fwtoolkit fw-white button styles, so the
+   selectors deliberately carry an extra class for specificity. */
+.editor-toolbar .fw-button.fw-white,
+.editor-selection-menu .fw-button.fw-white {
+    background-color: var(--fw-neutral);
+    border-color: transparent;
+    color: var(--fw-text-primary);
+}
+
+.editor-toolbar .fw-button.fw-white:not(.fw-disabled):hover,
+.editor-selection-menu .fw-button.fw-white:not(.fw-disabled):hover {
+    background-color: var(--fw-neutral-hover);
+}
+
+/* An active formatting button (caret inside bold/italic/...) is a dark grey
+   circle with a white glyph, per the design-5 editor screens. */
+.editor-toolbar .fw-button.fw-white.fw-state-active,
+.editor-selection-menu .fw-button.fw-white.fw-state-active {
+    background-color: var(--fw-surface-inverse);
+    border-color: transparent;
+    color: var(--fw-text-inverse);
+}
+
+.editor-toolbar .fw-button.fw-white.fw-state-active:not(.fw-disabled):hover,
+.editor-selection-menu
+    .fw-button.fw-white.fw-state-active:not(.fw-disabled):hover {
+    background-color: #585858;
 }
 
 .editor-selection-menu .fw-button {
