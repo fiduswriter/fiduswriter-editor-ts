@@ -172,6 +172,154 @@ body.fw-editor #toolbar {
     cursor: pointer;
 }
 
+/* The burger button opens the full-screen mobile menu. It only shows on narrow
+   viewports, where the desktop header menu does not fit. */
+.toggle-mobile-menu {
+    appearance: none;
+    display: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: transparent;
+    color: inherit;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.toggle-mobile-menu:hover {
+    background-color: var(--fw-surface-2);
+}
+
+.toggle-mobile-menu:focus-visible {
+    outline: 2px solid var(--fw-focus);
+    outline-offset: 2px;
+}
+
+@media (max-width: 500px) {
+    .toggle-mobile-menu {
+        display: grid;
+    }
+
+    #toggle-header-menu {
+        display: none;
+    }
+}
+
+/* The mobile menu list. */
+.fw-mobile-menu-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fw-mobile-menu-item {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fw-space-3);
+    width: 100%;
+    padding: var(--fw-space-3) 0;
+    border: 0;
+    background-color: transparent;
+    color: var(--fw-text-primary);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.fw-mobile-menu-item:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.fw-mobile-menu-separator {
+    margin: var(--fw-space-2) 0;
+    border-block-start: 1px solid var(--fw-border-subtle);
+}
+
+/* The document style preview renders the document with the candidate style
+   applied in an isolated sheet. */
+.document-style-preview-sheet {
+    background-color: var(--fw-surface);
+    border: 1px solid var(--fw-border-subtle);
+    border-radius: var(--fw-radius-sm);
+    padding: var(--fw-space-5);
+    overflow: auto;
+}
+
+.document-style-preview-sheet .user-contents {
+    font-size: 15px;
+    line-height: 1.5em;
+}
+
+/* The "Select folder" button next to the editable path. */
+.select-folder-button {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: transparent;
+    color: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.select-folder-button:hover {
+    background-color: var(--editor-header-path-color);
+    color: var(--fw-surface);
+}
+
+.select-folder-button:focus-visible {
+    outline: 2px solid var(--fw-focus);
+    outline-offset: 2px;
+}
+
+/* The "Select folder" dialog. */
+.folder-picker-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: var(--fw-space-3);
+}
+
+.folder-picker-crumb {
+    appearance: none;
+    padding: 2px 6px;
+    border: 0;
+    border-radius: var(--fw-radius-sm);
+    background-color: transparent;
+    color: var(--fw-accent);
+    font: inherit;
+    cursor: pointer;
+}
+
+.folder-picker-crumb:hover {
+    background-color: var(--fw-surface-2);
+}
+
+.folder-picker-separator {
+    color: var(--fw-text-tertiary);
+}
+
+.folder-picker-toolbar {
+    display: flex;
+    gap: var(--fw-space-2);
+    margin-bottom: var(--fw-space-3);
+}
+
+#folder-picker-cards .fw-media-card-grid {
+    margin: 0;
+}
+
 #document-path {
     display: inline-block;
     max-width: 80vw;
@@ -1438,10 +1586,10 @@ html[hc="a5"] #toolbar {
         margin-left: 8px;
     }
 
-    /* On narrow screens the navigator opens as a full-width panel that drops
-       below the sticky margin-box header (see the design5 mobile screens).
-       The header becomes a column so the filter row and the panel stack, and
-       the panel is a static block inside it, avoiding hand-computed offsets. */
+    /* On narrow screens the navigator opens as a bottom sheet (design5 boards
+       44/45): a fixed panel anchored to the bottom of the viewport with
+       rounded top corners, a backdrop and a maximum height of 70% of the
+       viewport. */
     #navigator {
         z-index: 90;
         position: static;
@@ -1449,14 +1597,42 @@ html[hc="a5"] #toolbar {
     }
 
     #navigator-content {
-        position: static;
+        position: fixed;
+        inset-inline: 0;
+        inset-block-end: 0;
+        inset-block-start: auto;
         top: auto;
         right: auto;
         left: auto;
+        z-index: var(--fw-z-dialog);
         width: 100% !important;
         max-width: none !important;
-        max-height: 60vh;
-        border-radius: 0 0 8px 8px;
+        max-height: 70vh;
+        max-height: 70dvh;
+        overflow-y: auto;
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -8px 32px rgb(0 0 0 / 25%);
+    }
+
+    /* The drag handle of the sheet. */
+    #navigator-content::before {
+        content: "";
+        display: block;
+        width: 36px;
+        height: 4px;
+        margin: 8px auto 4px;
+        border-radius: 8px;
+        background-color: rgb(var(--editor-navigator-background-color));
+        opacity: 0.4;
+    }
+
+    /* The backdrop behind the open sheet. */
+    #navigator.opened::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: calc(var(--fw-z-dialog) - 1);
+        background-color: rgb(0 0 0 / 40%);
     }
 
     #navigator-button {

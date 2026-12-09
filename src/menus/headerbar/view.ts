@@ -9,6 +9,8 @@ import {
     staticUrl
 } from "fwtoolkit"
 
+import {FolderPickerDialog} from "../../dialogs/folder_picker.js"
+import {MobileMenu} from "./mobile_menu.js"
 import type {Editor} from "../../types.js"
 
 interface HeaderbarBaseItem {
@@ -76,6 +78,8 @@ export class HeaderbarView {
     parentChain: HeaderbarMenuItem[]
     openMenu: HeaderbarMenuItem | null
     cursorMenuItem: HeaderbarItem | null
+    /** The full-screen mobile menu (narrow viewports). */
+    mobileMenu: MobileMenu | null
 
     constructor(editorView: EditorView, options: {editor: Editor}) {
         this.editorView = editorView
@@ -93,6 +97,7 @@ export class HeaderbarView {
         }
         this.headerEl = headerbar.firstElementChild
         this.listeners = {}
+        this.mobileMenu = null
 
         const model = this.options.editor.menu.headerbarModel as HeaderbarModel
         this.removeUnavailable(model)
@@ -174,6 +179,22 @@ export class HeaderbarView {
         if (target.closest("#toggle-header-menu")) {
             model.open = !model.open
             this.update()
+            return
+        }
+        // The burger button opens the full-screen mobile menu.
+        if (target.closest("#toggle-mobile-menu")) {
+            event.preventDefault()
+            if (!this.mobileMenu) {
+                this.mobileMenu = new MobileMenu(this.editor)
+            }
+            this.mobileMenu.open()
+            return
+        }
+        // The "Select folder" button opens the folder picker.
+        if (target.closest("#select-folder")) {
+            event.preventDefault()
+            event.stopPropagation()
+            new FolderPickerDialog(this.editor).open()
             return
         }
         // Clicking the folder icon focuses the editable path field.
@@ -832,6 +853,11 @@ export class HeaderbarView {
                 title="${gettext("Open/close header menu")}">
                 <i class="fa-solid fa-angle-double-${collapsed ? "down" : "up"}"></i>
             </button>
+            <button id="toggle-mobile-menu" type="button" class="toggle-mobile-menu"
+                aria-label="${gettext("Open/close menu")}"
+                title="${gettext("Open/close menu")}">
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
             ${closeTop}
             <div id="document-top">
                 <div id="document-top-center">
@@ -839,6 +865,7 @@ export class HeaderbarView {
                     <div id="document-path-row"${collapsed ? ' class="fw-hide"' : ""}>
                         <i class="fa-solid fa-folder document-path-icon" aria-hidden="true"></i>
                         <span id="document-path"${titleClass}${editable ? ' contenteditable="true"' : ""}>${escapeText(this.getFolderPath())}</span>
+                        ${this.getFolderPickerButton()}
                     </div>
                     <h1 id="document-heading"${collapsed ? ' class="fw-hide"' : ""}${editable ? ' contenteditable="true"' : ""} data-placeholder="${escapeText(gettext("Untitled"))}">${escapeText(this.getFileName())}</h1>
                     <nav id="header-navigation">
@@ -848,6 +875,22 @@ export class HeaderbarView {
                 ${this.getParticipantListHTML()}
             </div>
         </div>`
+    }
+
+    /**
+     * The "Select folder" button.
+     *
+     * Only rendered when the host offers a folder list; without it the path
+     * stays editable in place.
+     */
+    getFolderPickerButton(): string {
+        const api = this.editor.app.apiConnectors?.document
+        if (!api?.getFolderList) {
+            return ""
+        }
+        return `<button id="select-folder" type="button" class="select-folder-button" title="${gettext("Select folder")}" aria-label="${gettext("Select folder")}">
+            <i class="fa-solid fa-folder-open"></i>
+        </button>`
     }
 
     getParticipantListHTML(): string {

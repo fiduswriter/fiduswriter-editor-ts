@@ -392,6 +392,16 @@ export async function createStaticApp(
             } as SaveImageResponse
         },
         saveCategories: async () => ({entries: []}),
+        renameImage: async (id, title) => {
+            const image = sessionImages[id]
+            if (image) {
+                image.title = title
+            }
+            return {
+                errormsg: {},
+                values: image
+            } as SaveImageResponse
+        },
         deleteImages: async ids => {
             ids.forEach(id => delete sessionImages[id])
             return Promise.resolve()

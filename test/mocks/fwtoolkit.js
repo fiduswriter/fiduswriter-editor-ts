@@ -1,4 +1,34 @@
 export class Dialog {}
+export class NavigationDrawer {
+    constructor(options = {}) {
+        this.options = options
+        this.element = document.createElement("div")
+        this.element.className = "fw-navigation-drawer"
+        this.panelElement = document.createElement("div")
+        this.contentElement = document.createElement("div")
+        this.footerElement = document.createElement("div")
+        this.closeButton = document.createElement("button")
+        this.backButton = document.createElement("button")
+    }
+
+    open() {}
+    close() {}
+    destroy() {}
+}
+export class MediaCardGrid {
+    constructor(options = {}) {
+        this.options = options
+        this.element = document.createElement("div")
+        this.element.className = "fw-media-card-grid"
+        this.items = options.items ?? []
+    }
+
+    setItems(items) {
+        this.items = items
+    }
+
+    destroy() {}
+}
 export class Datatable {}
 export const get = () => {}
 export const post = () => {}

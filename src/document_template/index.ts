@@ -15,6 +15,7 @@ import {
 import type {Editor} from "../types.js"
 import {SaveCopy} from "../exporter/native/index.js"
 import {TemplateExportDialog} from "../dialogs/index.js"
+import {DocumentStylePreview} from "../dialogs/document_style_preview.js"
 
 export {serializeHelp} from "./schema.js"
 
@@ -31,6 +32,8 @@ interface ExportTemplate {
 interface DocumentStyle {
     title: string
     slug: string
+    /** The CSS of the style; used by the style preview. */
+    contents?: string
     documentstylefile_set: Array<[string, string]>
 }
 
@@ -499,11 +502,10 @@ export class ModDocumentTemplate {
             title: docStyle.title,
             type: "setting",
             action: (editor: Editor) => {
-                editor.view.dispatch(
-                    editor.view.state.tr
-                        .setDocAttribute("documentstyle", docStyle.slug)
-                        .setMeta("settings", true)
-                )
+                // The style is previewed first and only applied when the
+                // user confirms.
+                const preview = new DocumentStylePreview(editor, docStyle)
+                preview.open()
             },
             selected: (editor: Editor) =>
                 editor.view.state.doc.attrs.documentstyle === docStyle.slug,

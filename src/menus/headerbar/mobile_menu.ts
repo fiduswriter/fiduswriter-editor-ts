@@ -1,0 +1,221 @@
+import {NavigationDrawer, escapeText, gettext} from "fwtoolkit"
+
+import type {Editor} from "../../types.js"
+
+/**
+ * The mobile editor menu.
+ *
+ * On narrow viewports the header collapses to a burger button that opens a
+ * full-screen overlay with two levels: the top-level menus of the header
+ * model, and the items of the chosen menu.
+ *
+ * The data source is the header model, so the mobile menu can never drift
+ * from the desktop menu.
+ */
+export class MobileMenu {
+    editor: Editor
+    drawer: InstanceType<typeof NavigationDrawer> | false
+    /** The menu whose items are shown. `null` shows the top-level menus. */
+    openMenuId: string | null
+
+    constructor(editor: Editor) {
+        this.editor = editor
+        this.drawer = false
+        this.openMenuId = null
+    }
+
+    /** The header model, which holds the menus and their items. */
+    get model(): {
+        content: {
+            id: string
+            title: string | ((editor: Editor) => string)
+            type: string
+            open: boolean
+            content: {
+                id?: string
+                title: string | ((editor: Editor) => string)
+                type: string
+                disabled?: (editor: Editor) => boolean
+                action?: (editor: Editor) => void
+            }[]
+        }[]
+    } {
+        return this.editor.menu.headerbarModel as never
+    }
+
+    /** The title of a menu item, resolved against the editor. */
+    title(item: {title: string | ((editor: Editor) => string)}): string {
+        return typeof item.title === "function"
+            ? item.title(this.editor)
+            : item.title
+    }
+
+    /** The title of the currently open menu, for the drawer header. */
+    headerTitle(): string {
+        if (!this.openMenuId) {
+            return gettext("Menu")
+        }
+        const menu = this.model.content.find(
+            item => item.id === this.openMenuId
+        )
+        return menu ? this.title(menu) : gettext("Menu")
+    }
+
+    /** Open the overlay. */
+    open(): void {
+        if (this.drawer) {
+            this.drawer.open()
+            return
+        }
+        const drawer = new NavigationDrawer({
+            id: "editor-mobile-menu",
+            header: gettext("Menu"),
+            label: gettext("Menu"),
+            fullScreen: true,
+            modal: true,
+            breakpoint: 500,
+            closeOnBackdrop: false,
+            onOpenChange: state => {
+                if (!state.open) {
+                    this.openMenuId = null
+                }
+            }
+        })
+        this.drawer = drawer
+        drawer.contentElement.addEventListener("click", event =>
+            this.onClick(event)
+        )
+        drawer.open()
+        this.render()
+    }
+
+    /** Close the overlay. */
+    close(): void {
+        if (this.drawer) {
+            this.drawer.close()
+        }
+    }
+
+    /** Render the current level. */
+    render(): void {
+        const drawer = this.drawer as InstanceType<typeof NavigationDrawer>
+        if (!drawer) {
+            return
+        }
+        const titleEl = drawer.element.querySelector(
+            ".fw-navigation-drawer-title"
+        )
+        if (titleEl) {
+            titleEl.textContent = this.headerTitle()
+        }
+        const backEl = drawer.element.querySelector(
+            ".fw-navigation-drawer-back-button"
+        )
+        if (backEl) {
+            ;(backEl as HTMLElement).hidden = !this.openMenuId
+        }
+        drawer.contentElement.innerHTML = this.openMenuId
+            ? this.itemsHTML()
+            : this.menusHTML()
+    }
+
+    /** The list of the top-level menus. */
+    menusHTML(): string {
+        return `<ul class="fw-mobile-menu-list">
+            ${this.model.content
+                .map(
+                    menu => `<li>
+                        <button type="button" class="fw-mobile-menu-item fw-mobile-menu-submenu" data-menu-id="${escapeText(menu.id)}">
+                            <span>${escapeText(this.title(menu))}</span>
+                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                        </button>
+                    </li>`
+                )
+                .join("")}
+        </ul>`
+    }
+
+    /** The items of the open menu. */
+    itemsHTML(): string {
+        const menu = this.model.content.find(
+            item => item.id === this.openMenuId
+        )
+        if (!menu) {
+            return ""
+        }
+        return `<ul class="fw-mobile-menu-list">
+            ${menu.content
+                .map(item => {
+                    if (item.type === "separator") {
+                        return `<li class="fw-mobile-menu-separator" role="separator"></li>`
+                    }
+                    const disabled = item.disabled?.(this.editor)
+                    const label =
+                        item.type === "menu"
+                            ? gettext("More")
+                            : this.title(item)
+                    return `<li>
+                        <button type="button" class="fw-mobile-menu-item" data-menu-item-id="${escapeText(item.id || "")}" data-menu-item-type="${escapeText(item.type)}"${disabled ? " disabled" : ""}>
+                            <span>${escapeText(label)}</span>
+                        </button>
+                    </li>`
+                })
+                .join("")}
+        </ul>`
+    }
+
+    /** Handle a click in the overlay. */
+    onClick(event: Event): void {
+        const target = event.target as Element | null
+        if (!target) {
+            return
+        }
+        const submenu = target.closest<HTMLElement>("[data-menu-id]")
+        if (submenu) {
+            event.preventDefault()
+            this.openMenuId = submenu.dataset.menuId || null
+            this.render()
+            return
+        }
+        const item = target.closest<HTMLElement>("[data-menu-item-id]")
+        if (item) {
+            event.preventDefault()
+            if (item.dataset.menuItemType === "menu") {
+                this.openMenuId = item.dataset.menuItemId || null
+                this.render()
+                return
+            }
+            this.runItem(item.dataset.menuItemId || "")
+            return
+        }
+        const back = target.closest<HTMLElement>(
+            ".fw-navigation-drawer-back-button"
+        )
+        if (back) {
+            event.preventDefault()
+            this.openMenuId = null
+            this.render()
+        }
+    }
+
+    /**
+     * Run a menu item.
+     *
+     * The desktop view's `executeMenuItem` is DOM-coupled for the "menu"
+     * case, so the mobile menu dispatches over the model itself.
+     */
+    runItem(id: string): void {
+        const menu = this.model.content.find(
+            item => item.id === this.openMenuId
+        )
+        const item = menu?.content.find(entry => entry.id === id)
+        if (!item || item.type === "separator" || item.type === "menu") {
+            return
+        }
+        if (item.disabled?.(this.editor)) {
+            return
+        }
+        item.action?.(this.editor)
+        this.close()
+    }
+}

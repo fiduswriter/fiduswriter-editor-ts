@@ -110,6 +110,13 @@ export interface EditorDocumentApi {
         id: number | string,
         token: string | false
     ): Promise<{json: unknown; status: number}>
+    /**
+     * The folders and documents the user can place a document in.
+     *
+     * Optional: hosts without a backend that stores folder paths (the static
+     * editor, the desktop application) keep the inline-editable path field.
+     */
+    getFolderList?(): Promise<{json: unknown; status: number}>
 }
 
 /** API connector for contact operations used by the editor. */

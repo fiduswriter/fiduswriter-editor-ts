@@ -50,7 +50,8 @@ function contextWithLogo(logoUrl: string | undefined) {
         getTitle: () => "My Document",
         getHeaderNavHTML: HeaderbarView.prototype.getHeaderNavHTML,
         getParticipantListHTML: HeaderbarView.prototype.getParticipantListHTML,
-        getAccessKeyHTML: HeaderbarView.prototype.getAccessKeyHTML
+        getAccessKeyHTML: HeaderbarView.prototype.getAccessKeyHTML,
+        getFolderPickerButton: HeaderbarView.prototype.getFolderPickerButton
     }
 }
 
