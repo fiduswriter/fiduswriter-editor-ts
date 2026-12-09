@@ -828,6 +828,7 @@ export class DocumentAccessRightsDialog {
             width: 820,
             height: 440,
             body: html,
+            buttonsTop: true,
             buttons
         })
         this.dialog.open()
