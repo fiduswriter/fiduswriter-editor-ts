@@ -855,9 +855,11 @@ font {
     color: inherit !important;
 }
 
-/* Borders in editor */
+/* Borders in editor: the reset is scoped to the main document body, which
+   lives under #editor. ProseMirror-based INPUT fields (bibliography dialog,
+   document header, dialogs) sit outside #editor and keep their own box. */
 
-.ProseMirror {
+#editor .ProseMirror {
     border: none !important;
     padding: 0 !important;
     line-height: inherit !important;

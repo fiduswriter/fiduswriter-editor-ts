@@ -95,7 +95,7 @@
         "test:fuzz": "node test/fuzz/run-all.js"
     },
     "dependencies": {
-        "@fiduswriter/bibliography-manager": "^0.1.43",
+        "@fiduswriter/bibliography-manager": "^0.1.45",
         "@fiduswriter/document": "^0.3.45",
         "@fiduswriter/image-manager": "^0.1.33",
         "@fortawesome/fontawesome-free": "^7.3.1",

@@ -322,6 +322,7 @@ export class Editor {
             staticUrl("css/editor/review.css"),
             staticUrl("css/fwtoolkit/add_remove_dialog.css"),
             staticUrl("css/bibliography/bibliography.css"),
+            staticUrl("css/bibliography/forms.css"),
             staticUrl("css/editor/dot_menu.css"),
             staticUrl("css/cropper.min.css"),
             staticUrl("css/fwtoolkit/inline_tools.css"),
