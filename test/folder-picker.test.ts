@@ -8,6 +8,10 @@ import {describe, test, expect} from "@jest/globals"
 
 import {FolderPickerDialog} from "../dist/dialogs/folder_picker.js"
 
+// The template string the picker passes through the host gettext helper;
+// the test settings return msgids unchanged.
+const gettextKey = (msgid: string) => msgid
+
 const makeEditor = () => {
     const sent: {type: string; path: string}[] = []
     const editor = {
@@ -79,6 +83,34 @@ describe("FolderPickerDialog", () => {
             "/a/",
             "/a/b/"
         ])
+    })
+
+    test("the first column offers the root folder and marks it when selected", () => {
+        const {editor} = makeEditor()
+        const dialog = new FolderPickerDialog(editor as never)
+        dialog.folders = ["/a/"]
+        dialog.currentPath = "/"
+
+        const firstColumn = dialog.columnTemplate("/", null, true)
+        expect(firstColumn).toContain("folder-picker-row--root")
+        expect(firstColumn).toContain(gettextKey("Root"))
+        expect(firstColumn).toContain("folder-picker-row--active")
+
+        dialog.currentPath = "/a/"
+        const deeperFirstColumn = dialog.columnTemplate("/", "/a/", true)
+        expect(deeperFirstColumn).toContain("folder-picker-row--root")
+        expect(deeperFirstColumn).not.toContain(
+            "folder-picker-row--root folder-picker-row--active"
+        )
+    })
+
+    test("unselecting a folder falls back to its parent", () => {
+        const {editor} = makeEditor()
+        const dialog = new FolderPickerDialog(editor as never)
+
+        expect(dialog.parentPath("/")).toBe("/")
+        expect(dialog.parentPath("/a/")).toBe("/")
+        expect(dialog.parentPath("/a/b/")).toBe("/a/")
     })
 
     test("columns mark the folder leading to the next column as active", () => {

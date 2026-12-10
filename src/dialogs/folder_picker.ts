@@ -106,8 +106,12 @@ export class FolderPickerDialog {
             </div>
             <div class="folder-picker-columns">
                 ${columns
-                    .map(column =>
-                        this.columnTemplate(column.path, column.selected)
+                    .map((column, index) =>
+                        this.columnTemplate(
+                            column.path,
+                            column.selected,
+                            index === 0
+                        )
                     )
                     .join("")}
             </div>`
@@ -125,7 +129,11 @@ export class FolderPickerDialog {
     }
 
     /** A single column listing the children of the given path. */
-    columnTemplate(path: string, selected: string | null): string {
+    columnTemplate(
+        path: string,
+        selected: string | null,
+        isFirst = false
+    ): string {
         const folderName = (folder: string) =>
             folder
                 .split("/")
@@ -133,7 +141,20 @@ export class FolderPickerDialog {
                 .pop() || folder
         const folders = this.childFolders(path)
         const documents = this.childDocuments(path)
+        // The first column starts with a root row so the top-level folder
+        // can be selected explicitly.
+        const rootRow = isFirst
+            ? `
+                <button type="button" class="folder-picker-row folder-picker-row--folder folder-picker-row--root${
+                    this.currentPath === "/" ? " folder-picker-row--active" : ""
+                }" data-folder="/">
+                    <i class="fa-solid fa-folder"></i>
+                    <span class="folder-picker-row-name">${gettext("Root")}</span>
+                    <i class="fa-solid fa-chevron-right folder-picker-row-chevron"></i>
+                </button>`
+            : ""
         const rows = [
+            rootRow,
             ...folders.map(
                 folder => `
                 <button type="button" class="folder-picker-row folder-picker-row--folder${
@@ -170,10 +191,24 @@ export class FolderPickerDialog {
             .querySelectorAll<HTMLElement>(".folder-picker-row--folder")
             .forEach(row => {
                 row.addEventListener("click", () => {
-                    this.currentPath = row.dataset.folder || "/"
+                    const folder = row.dataset.folder || "/"
+                    if (folder === this.currentPath) {
+                        // Clicking the selected folder again unselects it:
+                        // the selection falls back to its parent folder.
+                        this.currentPath = this.parentPath(folder)
+                    } else {
+                        this.currentPath = folder
+                    }
                     this.render()
                 })
             })
+    }
+
+    /** The parent folder of the given path (the root parents to itself). */
+    parentPath(path: string): string {
+        const parts = path.split("/").filter(part => part)
+        parts.pop()
+        return parts.length ? "/" + parts.join("/") + "/" : "/"
     }
 
     /**
