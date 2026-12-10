@@ -1,4 +1,4 @@
-import {Dialog, MediaCardGrid, escapeText, gettext} from "fwtoolkit"
+import {Dialog, escapeText, gettext} from "fwtoolkit"
 
 import type {Editor} from "../types.js"
 
@@ -78,22 +78,6 @@ export class FolderPickerDialog {
         return this.documents.filter(document => document.path === path)
     }
 
-    /** The breadcrumb of the current path. */
-    breadcrumb(): string[] {
-        const parts = this.currentPath.split("/").filter(part => part)
-        const crumbs = ["/"]
-        parts.forEach(part => {
-            crumbs.push(crumbs[crumbs.length - 1] + part + "/")
-        })
-        return crumbs
-    }
-
-    /** The folder name of the current path. */
-    currentFolderName(): string {
-        const parts = this.currentPath.split("/").filter(part => part)
-        return parts.length ? parts[parts.length - 1] : "/"
-    }
-
     /** Render the dialog content for the current path. */
     render(): void {
         const dialog = this.dialog as InstanceType<typeof Dialog>
@@ -106,101 +90,89 @@ export class FolderPickerDialog {
         if (!contentEl) {
             return
         }
-        const folders = this.childFolders(this.currentPath).map(path => ({
-            id: path,
-            title:
-                path
-                    .split("/")
-                    .filter(part => part)
-                    .pop() || path,
-            image: null
+        // The chain of folders from the root to the current path; each entry
+        // gets a column, and the entry leading to the next column renders as
+        // the light-green active row.
+        const chain = this.pathChain(this.currentPath)
+        const columns = chain.map((path, index) => ({
+            path,
+            selected: index < chain.length - 1 ? chain[index + 1] : null
         }))
-        const documents = this.childDocuments(this.currentPath).map(
-            document => ({
-                id: String(document.id),
-                title: document.title,
-                metadata: [
-                    {
-                        label: gettext("Path"),
-                        value: document.path
-                    }
-                ]
-            })
-        )
-        const grid = new MediaCardGrid({
-            id: "folder-picker-grid",
-            label: gettext("Folders and documents"),
-            items: [...folders, ...documents],
-            emptyMessage: gettext("This folder is empty")
-        })
         contentEl.innerHTML = `
-            <div class="folder-picker-breadcrumb">
-                ${this.breadcrumb()
-                    .map(
-                        (crumb, index) =>
-                            `<button type="button" class="folder-picker-crumb" data-crumb="${escapeText(crumb)}">${escapeText(
-                                index === 0 ? gettext("Root") : crumb
-                            )}</button>`
-                    )
-                    .join('<span class="folder-picker-separator">/</span>')}
-            </div>
-            <div class="folder-picker-toolbar">
-                <button type="button" class="fw-button fw-small folder-picker-new" data-action="new-folder">
+            <div class="folder-picker-header">
+                <button type="button" class="folder-picker-new" data-action="new-folder">
                     <i class="fa-solid fa-folder-plus"></i> ${gettext("New folder")}
                 </button>
-                <button type="button" class="fw-button fw-small folder-picker-up" data-action="up"${this.currentPath === "/" ? " disabled" : ""}>
-                    <i class="fa-solid fa-arrow-up"></i> ${gettext("Up")}
-                </button>
             </div>
-            <div id="folder-picker-cards"></div>`
-        const cardsEl = contentEl.querySelector("#folder-picker-cards")
-        if (cardsEl) {
-            cardsEl.appendChild(grid.element)
-        }
+            <div class="folder-picker-columns">
+                ${columns
+                    .map(column =>
+                        this.columnTemplate(column.path, column.selected)
+                    )
+                    .join("")}
+            </div>`
         this.bind(contentEl)
+    }
+
+    /** The folders leading from the root to the given path (inclusive). */
+    pathChain(path: string): string[] {
+        const chain = ["/"]
+        const parts = path.split("/").filter(part => part)
+        parts.forEach((part, index) => {
+            chain.push("/" + parts.slice(0, index + 1).join("/") + "/")
+        })
+        return chain
+    }
+
+    /** A single column listing the children of the given path. */
+    columnTemplate(path: string, selected: string | null): string {
+        const folderName = (folder: string) =>
+            folder
+                .split("/")
+                .filter(part => part)
+                .pop() || folder
+        const folders = this.childFolders(path)
+        const documents = this.childDocuments(path)
+        const rows = [
+            ...folders.map(
+                folder => `
+                <button type="button" class="folder-picker-row folder-picker-row--folder${
+                    folder === selected ? " folder-picker-row--active" : ""
+                }" data-folder="${escapeText(folder)}">
+                    <i class="fa-solid fa-folder"></i>
+                    <span class="folder-picker-row-name">${escapeText(folderName(folder))}</span>
+                    <i class="fa-solid fa-chevron-right folder-picker-row-chevron"></i>
+                </button>`
+            ),
+            ...documents.map(
+                document => `
+                <div class="folder-picker-row folder-picker-row--document">
+                    <i class="fa-solid fa-file"></i>
+                    <span class="folder-picker-row-name">${escapeText(document.title)}</span>
+                </div>`
+            )
+        ]
+        return `<div class="folder-picker-column">${
+            rows.length
+                ? rows.join("")
+                : `<div class="folder-picker-empty">${gettext("This folder is empty")}</div>`
+        }</div>`
     }
 
     /** Wire the dialog's buttons. */
     bind(contentEl: HTMLElement): void {
-        contentEl
-            .querySelectorAll<HTMLElement>(".folder-picker-crumb")
-            .forEach(button => {
-                button.addEventListener("click", () => {
-                    this.currentPath = button.dataset.crumb || "/"
-                    this.render()
-                })
-            })
         contentEl
             .querySelector<HTMLElement>(".folder-picker-new")
             ?.addEventListener("click", () => {
                 this.createFolder()
             })
         contentEl
-            .querySelector<HTMLElement>(".folder-picker-up")
-            ?.addEventListener("click", () => {
-                this.goUp()
-            })
-        contentEl
-            .querySelector<HTMLElement>("#folder-picker-cards")
-            ?.addEventListener("click", event => {
-                const target = event.target as Element
-                const folder = target.closest<HTMLElement>(
-                    "[data-card-action], .fw-media-card"
-                )
-                if (!folder) {
-                    return
-                }
-                const cardId = folder.dataset.cardAction
-                if (cardId && cardId.startsWith("/")) {
-                    this.currentPath = cardId
+            .querySelectorAll<HTMLElement>(".folder-picker-row--folder")
+            .forEach(row => {
+                row.addEventListener("click", () => {
+                    this.currentPath = row.dataset.folder || "/"
                     this.render()
-                    return
-                }
-                if (cardId) {
-                    this.path = this.currentPath
-                    ;(this.dialog as InstanceType<typeof Dialog>).close()
-                    this.applyPath(this.path)
-                }
+                })
             })
     }
 
@@ -233,17 +205,6 @@ export class FolderPickerDialog {
         this.addFolder(name)
     }
 
-    /** Go to the parent folder. */
-    goUp(): void {
-        if (this.currentPath === "/") {
-            return
-        }
-        const parts = this.currentPath.split("/").filter(part => part)
-        parts.pop()
-        this.currentPath = parts.length ? "/" + parts.join("/") + "/" : "/"
-        this.render()
-    }
-
     /** Apply the selected path to the document. */
     applyPath(path: string): void {
         this.editor.docInfo.path = path
@@ -267,7 +228,6 @@ export class FolderPickerDialog {
             width: 720,
             height: 520,
             scroll: true,
-            buttonsTop: true,
             body: '<div id="folder-picker-content"></div>',
             buttons: [
                 {
@@ -275,7 +235,7 @@ export class FolderPickerDialog {
                     text: gettext("Confirm"),
                     classes: "fw-green fw-dialog-button-primary",
                     click: () => {
-                        const path = this.path
+                        const path = this.currentPath
                         dialog.close()
                         this.applyPath(path)
                     }

@@ -282,42 +282,100 @@ body.fw-editor #toolbar {
     outline-offset: 2px;
 }
 
-/* The "Select folder" dialog. */
-.folder-picker-breadcrumb {
+/* The "Select folder" dialog: a column browser per the design-5 screen
+   (57-editor-ordner-auswaehlen). Each column lists the folders and documents
+   of the folder selected in the previous column; the folder whose children
+   are shown in the next column is highlighted with a light-green pill. */
+.folder-picker-header {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-    margin-bottom: var(--fw-space-3);
+    justify-content: flex-end;
+    margin-bottom: var(--fw-space-2);
 }
 
-.folder-picker-crumb {
+.folder-picker-new {
     appearance: none;
-    padding: 2px 6px;
+    padding: 4px 12px;
     border: 0;
-    border-radius: var(--fw-radius-sm);
-    background-color: transparent;
-    color: var(--fw-accent);
+    border-radius: var(--fw-radius-pill);
+    background-color: var(--fw-neutral);
+    color: var(--fw-text-primary);
     font: inherit;
+    font-size: var(--fw-font-size-sm, 13px);
     cursor: pointer;
 }
 
-.folder-picker-crumb:hover {
+.folder-picker-new:hover {
+    background-color: var(--fw-neutral-hover);
+}
+
+.folder-picker-columns {
+    display: flex;
+    align-items: stretch;
+    gap: var(--fw-space-4);
+    overflow-x: auto;
+    min-height: 300px;
+}
+
+.folder-picker-column {
+    flex: 0 0 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.folder-picker-row {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--fw-radius-pill);
+    background-color: transparent;
+    color: var(--fw-text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.folder-picker-row:hover {
     background-color: var(--fw-surface-2);
 }
 
-.folder-picker-separator {
+.folder-picker-row--active,
+.folder-picker-row--active:hover {
+    background-color: var(--fw-brand-tint);
+}
+
+.folder-picker-row--document,
+.folder-picker-row--document:hover {
     color: var(--fw-text-tertiary);
+    cursor: default;
+    background-color: transparent;
 }
 
-.folder-picker-toolbar {
-    display: flex;
-    gap: var(--fw-space-2);
-    margin-bottom: var(--fw-space-3);
+.folder-picker-row > .fa-folder {
+    color: var(--fw-text-secondary);
 }
 
-#folder-picker-cards .fw-media-card-grid {
-    margin: 0;
+.folder-picker-row-name {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.folder-picker-row-chevron {
+    margin-left: auto;
+    color: var(--fw-text-primary);
+    font-size: 12px;
+}
+
+.folder-picker-empty {
+    padding: var(--fw-space-3) 14px;
+    color: var(--fw-text-tertiary);
 }
 
 #document-path {

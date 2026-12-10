@@ -66,15 +66,39 @@ describe("FolderPickerDialog", () => {
         expect(dialog.childDocuments("/")).toEqual([])
     })
 
-    test("builds the breadcrumb of the current path", () => {
+    test("builds the column chain of the current path", () => {
         const {editor} = makeEditor()
         const dialog = new FolderPickerDialog(editor as never)
 
         dialog.currentPath = "/"
-        expect(dialog.breadcrumb()).toEqual(["/"])
+        expect(dialog.pathChain(dialog.currentPath)).toEqual(["/"])
 
         dialog.currentPath = "/a/b/"
-        expect(dialog.breadcrumb()).toEqual(["/", "/a/", "/a/b/"])
+        expect(dialog.pathChain(dialog.currentPath)).toEqual([
+            "/",
+            "/a/",
+            "/a/b/"
+        ])
+    })
+
+    test("columns mark the folder leading to the next column as active", () => {
+        const {editor} = makeEditor()
+        const dialog = new FolderPickerDialog(editor as never)
+        dialog.folders = ["/a/", "/a/b/", "/c/"]
+        dialog.documents = [
+            {id: 1, title: "First", path: "/a/"},
+            {id: 2, title: "Second", path: "/a/b/"}
+        ]
+        dialog.currentPath = "/a/b/"
+
+        const rootColumn = dialog.columnTemplate("/", "/a/")
+        expect(rootColumn).toContain('data-folder="/a/"')
+        expect(rootColumn).toContain("folder-picker-row--active")
+
+        const childColumn = dialog.columnTemplate("/a/", null)
+        expect(childColumn).toContain("First")
+        expect(childColumn).not.toContain("folder-picker-row--active")
+        expect(childColumn).toContain("folder-picker-row--document")
     })
 
     test("confirming a path sends the same path change as inline editing", () => {
