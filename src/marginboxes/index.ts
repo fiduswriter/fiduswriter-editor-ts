@@ -312,6 +312,10 @@ export class ModMarginboxes {
                     this.filterOptions.info = !this.filterOptions.info
                     this.view(this.editor.currentView)
                     break
+                case findTarget(event, "#margin-box-filter-warning", el):
+                    this.filterOptions.warning = !this.filterOptions.warning
+                    this.view(this.editor.currentView)
+                    break
                 case !!showMoreButton: {
                     const button = showMoreButton as Element
                     const marginBox = button.closest(".margin-box.comment") as

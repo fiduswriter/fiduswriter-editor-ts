@@ -634,7 +634,7 @@ export const marginboxFilterTemplate = ({
             <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
             ${infoMenu}
         </div>
-        <div id="margin-box-filter-warning" class="margin-box-filter-button" title="${gettext("Warnings")}" aria-label="${gettext("Warnings")}">
+        <div id="margin-box-filter-warning" class="margin-box-filter-button${disabled(filterOptions.warning)}" title="${gettext("Warnings")}" aria-label="${gettext("Warnings")}">
             <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
         </div>`
 }

@@ -877,15 +877,16 @@ export class HeaderbarView {
     }
 
     /**
-     * The "Select folder" button.
+     * The single folder icon in front of the path (screen 46-editor).
      *
-     * Only rendered when the host offers a folder list; without it the path
-     * stays editable in place.
+     * When the host offers a folder list it is a button that opens the
+     * folder picker dialog; otherwise it is a plain icon and clicking the
+     * row focuses the editable path, like the rest of the row.
      */
     getFolderPickerButton(): string {
         const api = this.editor.app.apiConnectors?.document
         if (!api?.getFolderList) {
-            return ""
+            return '<i class="fa-solid fa-folder document-path-icon" aria-hidden="true"></i>'
         }
         return `<button id="select-folder" type="button" class="select-folder-button" title="${gettext("Select folder")}" aria-label="${gettext("Select folder")}">
             <i class="fa-solid fa-folder" aria-hidden="true"></i>
