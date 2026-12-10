@@ -863,9 +863,8 @@ export class HeaderbarView {
                 <div id="document-top-center">
                     ${collapsed ? "" : logoHTML}
                     <div id="document-path-row"${collapsed ? ' class="fw-hide"' : ""}>
-                        <i class="fa-solid fa-folder document-path-icon" aria-hidden="true"></i>
-                        <span id="document-path"${titleClass}${editable ? ' contenteditable="true"' : ""}>${escapeText(this.getFolderPath())}</span>
                         ${this.getFolderPickerButton()}
+                        <span id="document-path"${titleClass}${editable ? ' contenteditable="true"' : ""}>${escapeText(this.getFolderPath())}</span>
                     </div>
                     <h1 id="document-heading"${collapsed ? ' class="fw-hide"' : ""}${editable ? ' contenteditable="true"' : ""} data-placeholder="${escapeText(gettext("Untitled"))}">${escapeText(this.getFileName())}</h1>
                     <nav id="header-navigation">
@@ -889,7 +888,7 @@ export class HeaderbarView {
             return ""
         }
         return `<button id="select-folder" type="button" class="select-folder-button" title="${gettext("Select folder")}" aria-label="${gettext("Select folder")}">
-            <i class="fa-solid fa-folder-open"></i>
+            <i class="fa-solid fa-folder" aria-hidden="true"></i>
         </button>`
     }
 

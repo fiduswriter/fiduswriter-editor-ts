@@ -113,7 +113,7 @@
     margin: 2px 0 0;
     position: relative;
     padding: 0;
-    border: 1px solid var(--cs-light-border, #d7d7d7);
+    border: 0 none;
     border-radius: 8px;
 }
 
@@ -122,7 +122,7 @@
 .margin-box {
     background-color: var(--fw-neutral);
     color: var(--fw-text-primary);
-    border: 1px solid var(--cs-light-border, #d7d7d7);
+    border: 0 none;
     border-radius: 8px;
     box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
 }
@@ -137,14 +137,41 @@
 }
 
 .margin-box.track {
-    background-color: rgb(var(--editor-track-background-color));
-    color: var(--editor-track-text-color);
+    background-color: var(--fw-surface);
+    color: var(--fw-text-primary);
+}
+
+/* The change type is a left accent bar with rounded ends. */
+.margin-box.track[data-type="insertion"] {
+    border-left: 5px solid var(--fw-brand);
+}
+
+.margin-box.track[data-type="deletion"] {
+    border-left: 5px solid var(--input-error-background-color, #f34141);
+}
+
+.margin-box.track[data-type="format_change"],
+.margin-box.track[data-type="block_change"] {
+    border-left: 5px solid var(--fw-text-tertiary);
 }
 
 .margin-box.track.fw-active {
-    background-color: var(--editor-track-active-background-color);
-    color: var(--editor-track-text-color);
+    background-color: var(--fw-surface);
+    color: var(--fw-text-primary);
     border: 0 none;
+}
+
+.margin-box.track.fw-active[data-type="insertion"] {
+    border-left: 5px solid var(--fw-brand);
+}
+
+.margin-box.track.fw-active[data-type="deletion"] {
+    border-left: 5px solid var(--input-error-background-color, #f34141);
+}
+
+.margin-box.track.fw-active[data-type="format_change"],
+.margin-box.track.fw-active[data-type="block_change"] {
+    border-left: 5px solid var(--fw-text-tertiary);
 }
 
 .margin-box.track.fw-active::after {
@@ -153,14 +180,29 @@
 }
 
 #margin-box-container div.margin-box.fw-active {
-    color: var(--cs-white-text);
-    border: 1px solid var(--cs-white-border);
+    color: var(--fw-text-primary);
+    border: 0 none;
     left: -18px;
     z-index: 5;
 }
 
 .margin-box.comment.fw-active {
-    background-color: var(--editor-active-comment-background-color);
+    position: relative;
+    overflow: hidden;
+    background-color: var(--fw-surface);
+}
+
+/* Green accent bar across the top of the active comment box; the bar's own
+   radius matches the box so the rounded corners stay clean. */
+.margin-box.comment.fw-active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 7px;
+    background-color: var(--fw-brand);
+    border-radius: 8px 8px 0 0;
 }
 
 .margin-box.help.fw-active {

@@ -256,25 +256,23 @@ body.fw-editor #toolbar {
     line-height: 1.5em;
 }
 
-/* The "Select folder" button next to the editable path. */
+/* The "Select folder" button: a single bare folder icon in front of the
+   editable path (screen 46-editor). Clicking the icon opens the folder
+   picker; clicking the path text edits it in place. */
 .select-folder-button {
     appearance: none;
-    display: grid;
+    display: inline-grid;
     place-items: center;
-    width: 22px;
-    height: 22px;
-    padding: 0;
+    padding: 0 6px 0 0;
     border: 0;
-    border-radius: 50%;
     background-color: transparent;
-    color: inherit;
-    font-size: 12px;
+    color: var(--fw-brand);
+    font-size: 15px;
     cursor: pointer;
 }
 
 .select-folder-button:hover {
-    background-color: var(--editor-header-path-color);
-    color: var(--fw-surface);
+    color: var(--fw-brand-hover);
 }
 
 .select-folder-button:focus-visible {
