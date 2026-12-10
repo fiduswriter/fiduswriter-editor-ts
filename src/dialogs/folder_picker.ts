@@ -147,7 +147,9 @@ export class FolderPickerDialog {
             ? `
                 <button type="button" class="folder-picker-row folder-picker-row--folder folder-picker-row--root${
                     this.currentPath === "/" ? " folder-picker-row--active" : ""
-                }" data-folder="/">
+                }" data-folder="/" aria-pressed="${
+                    this.currentPath === "/" ? "true" : "false"
+                }">
                     <i class="fa-solid fa-folder"></i>
                     <span class="folder-picker-row-name">${gettext("Root")}</span>
                     <i class="fa-solid fa-chevron-right folder-picker-row-chevron"></i>
@@ -159,7 +161,9 @@ export class FolderPickerDialog {
                 folder => `
                 <button type="button" class="folder-picker-row folder-picker-row--folder${
                     folder === selected ? " folder-picker-row--active" : ""
-                }" data-folder="${escapeText(folder)}">
+                }" data-folder="${escapeText(folder)}" aria-pressed="${
+                    folder === selected ? "true" : "false"
+                }">
                     <i class="fa-solid fa-folder"></i>
                     <span class="folder-picker-row-name">${escapeText(folderName(folder))}</span>
                     <i class="fa-solid fa-chevron-right folder-picker-row-chevron"></i>
@@ -182,6 +186,9 @@ export class FolderPickerDialog {
 
     /** Wire the dialog's buttons. */
     bind(contentEl: HTMLElement): void {
+        // Re-render replaces the rows, so remember whether the user was
+        // navigating with the keyboard and hand focus to the equivalent row.
+        const hadFocus = contentEl.contains(document.activeElement)
         contentEl
             .querySelector<HTMLElement>(".folder-picker-new")
             ?.addEventListener("click", () => {
@@ -190,18 +197,109 @@ export class FolderPickerDialog {
         contentEl
             .querySelectorAll<HTMLElement>(".folder-picker-row--folder")
             .forEach(row => {
-                row.addEventListener("click", () => {
-                    const folder = row.dataset.folder || "/"
-                    if (folder === this.currentPath) {
-                        // Clicking the selected folder again unselects it:
-                        // the selection falls back to its parent folder.
-                        this.currentPath = this.parentPath(folder)
-                    } else {
-                        this.currentPath = folder
-                    }
-                    this.render()
-                })
+                row.addEventListener("click", () => this.activateRow(row))
+                row.addEventListener("keydown", event =>
+                    this.onRowKeydown(event, row, contentEl)
+                )
             })
+        // Roving tabindex: only the active row (or the first row) sits in
+        // the tab order; the arrow keys move between rows.
+        const rows = Array.from(
+            contentEl.querySelectorAll<HTMLElement>(".folder-picker-row")
+        )
+        const active =
+            contentEl.querySelector<HTMLElement>(
+                ".folder-picker-row--active"
+            ) || rows[0]
+        rows.forEach(row => {
+            row.tabIndex = row === active ? 0 : -1
+        })
+        if (hadFocus && active) {
+            active.focus()
+        }
+    }
+
+    /** Select the row's folder, or unselect it when already selected. */
+    activateRow(row: HTMLElement): void {
+        const folder = row.dataset.folder || "/"
+        if (folder === this.currentPath) {
+            // Clicking the selected folder again unselects it: the
+            // selection falls back to its parent folder.
+            this.currentPath = this.parentPath(folder)
+        } else {
+            this.currentPath = folder
+        }
+        this.render()
+    }
+
+    /** Move focus to a row, keeping the roving tabindex in sync. */
+    focusRow(row: HTMLElement | null | undefined): void {
+        if (!row) {
+            return
+        }
+        row.closest(".folder-picker-column")
+            ?.querySelectorAll<HTMLElement>(".folder-picker-row")
+            .forEach(other => {
+                other.tabIndex = -1
+            })
+        row.tabIndex = 0
+        row.focus()
+    }
+
+    /** Finder-style column navigation with the arrow keys. */
+    onRowKeydown(
+        event: KeyboardEvent,
+        row: HTMLElement,
+        contentEl: HTMLElement
+    ): void {
+        const column = row.closest(".folder-picker-column")
+        if (!column) {
+            return
+        }
+        const columns = Array.from(
+            contentEl.querySelectorAll<HTMLElement>(".folder-picker-column")
+        )
+        const columnIndex = columns.indexOf(column as HTMLElement)
+        const rows = Array.from(
+            column.querySelectorAll<HTMLElement>(".folder-picker-row")
+        )
+        const rowIndex = rows.indexOf(row)
+        const nextColumn = columns[columnIndex + 1]
+        const previousColumn = columns[columnIndex - 1]
+        switch (event.key) {
+            case "ArrowDown":
+                event.preventDefault()
+                this.focusRow(rows[rowIndex + 1] || rows[0])
+                break
+            case "ArrowUp":
+                event.preventDefault()
+                this.focusRow(rows[rowIndex - 1] || rows[rows.length - 1])
+                break
+            case "ArrowRight":
+                if (!row.classList.contains("folder-picker-row--folder")) {
+                    break
+                }
+                event.preventDefault()
+                if (row.dataset.folder !== this.currentPath) {
+                    // Select the folder; focus lands on its row again after
+                    // the re-render.
+                    this.activateRow(row)
+                } else if (nextColumn) {
+                    // Already selected: step into the next column.
+                    this.focusRow(
+                        nextColumn.querySelector(".folder-picker-row")
+                    )
+                }
+                break
+            case "ArrowLeft":
+                event.preventDefault()
+                this.focusRow(
+                    previousColumn?.querySelector(
+                        ".folder-picker-row--active"
+                    ) || previousColumn?.querySelector(".folder-picker-row")
+                )
+                break
+        }
     }
 
     /** The parent folder of the given path (the root parents to itself). */

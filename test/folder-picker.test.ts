@@ -12,6 +12,35 @@ import {FolderPickerDialog} from "../dist/dialogs/folder_picker.js"
 // the test settings return msgids unchanged.
 const gettextKey = (msgid: string) => msgid
 
+/** Mount the rendered columns of the picker in the document and bind them. */
+const mountContent = (dialog: FolderPickerDialog) => {
+    const contentEl = document.createElement("div")
+    contentEl.innerHTML = `<div class="folder-picker-columns">
+        ${dialog
+            .pathChain(dialog.currentPath)
+            .map((path, index, chain) =>
+                dialog.columnTemplate(
+                    path,
+                    index < chain.length - 1 ? chain[index + 1] : null,
+                    index === 0
+                )
+            )
+            .join("")}
+    </div>`
+    document.body.replaceChildren(contentEl)
+    dialog.bind(contentEl)
+    return contentEl
+}
+
+const rowsOf = (contentEl: HTMLElement) =>
+    Array.from(contentEl.querySelectorAll<HTMLElement>(".folder-picker-row"))
+
+const press = (row: HTMLElement, key: string) => {
+    row.dispatchEvent(
+        new KeyboardEvent("keydown", {key, bubbles: true, cancelable: true})
+    )
+}
+
 const makeEditor = () => {
     const sent: {type: string; path: string}[] = []
     const editor = {
@@ -142,6 +171,54 @@ describe("FolderPickerDialog", () => {
 
         expect(editor.docInfo.path).toBe("/a/b/")
         expect(sent).toEqual([{type: "path_change", path: "/a/b/"}])
+    })
+
+    test("only the active row sits in the tab order", () => {
+        const {editor} = makeEditor()
+        const dialog = new FolderPickerDialog(editor as never)
+        dialog.folders = ["/a/", "/b/"]
+        dialog.documents = [{id: 1, title: "Doc", path: "/a/"}]
+        dialog.currentPath = "/a/"
+        const contentEl = mountContent(dialog)
+
+        const rows = rowsOf(contentEl)
+        const active = rows.find(row =>
+            row.classList.contains("folder-picker-row--active")
+        )
+        expect(active?.tabIndex).toBe(0)
+        expect(rows.filter(row => row.tabIndex === -1).length).toBe(
+            rows.length - 1
+        )
+    })
+
+    test("the arrow keys move between rows and across columns", () => {
+        const {editor} = makeEditor()
+        const dialog = new FolderPickerDialog(editor as never)
+        dialog.folders = ["/a/", "/a/b/", "/c/"]
+        dialog.currentPath = "/a/"
+        const contentEl = mountContent(dialog)
+        const rows = rowsOf(contentEl)
+        const rootRow = rows.find(row =>
+            row.classList.contains("folder-picker-row--root")
+        )!
+
+        rootRow.focus()
+        press(rootRow, "ArrowDown")
+        expect(document.activeElement).toBe(rows[1])
+
+        press(rows[1], "ArrowRight")
+        expect(dialog.currentPath).toBe("/a/")
+        press(rows[1], "ArrowRight")
+        expect(document.activeElement).toBe(
+            contentEl
+                .querySelectorAll(".folder-picker-column")[1]
+                .querySelector(".folder-picker-row")
+        )
+
+        press(document.activeElement as HTMLElement, "ArrowLeft")
+        expect(document.activeElement).toBe(
+            contentEl.querySelector(".folder-picker-row--active")
+        )
     })
 
     test("a new folder is created under the current path", () => {
