@@ -119,9 +119,38 @@ export class MobileMenu {
             : this.menusHTML()
     }
 
+    /**
+     * App-section links (Dokumente, Bibliografie, ...) shown above the
+     * editor menus. Hosts provide them via the optional
+     * `MOBILE_MENU_SECTIONS` setting ({title, href}[]); absent by default.
+     */
+    appSections(): {title: string; href: string}[] {
+        const sections = (
+            this.editor.app.settings as
+                | {MOBILE_MENU_SECTIONS?: {title: string; href: string}[]}
+                | undefined
+        )?.MOBILE_MENU_SECTIONS
+        return Array.isArray(sections) ? sections : []
+    }
+
     /** The list of the top-level menus. */
     menusHTML(): string {
-        return `<ul class="fw-mobile-menu-list">
+        const sections = this.appSections()
+        const sectionsHTML = sections.length
+            ? `<ul class="fw-mobile-menu-list">
+                ${sections
+                    .map(
+                        section =>
+                            `<li><button type="button" class="fw-mobile-menu-item" data-section-href="${escapeText(section.href)}"><span>${escapeText(section.title)}</span></button></li>`
+                    )
+                    .join("")}
+            </ul>`
+            : ""
+        const separatorHTML = sections.length
+            ? `<li class="fw-mobile-menu-separator" role="separator"></li>`
+            : ""
+        return `${sectionsHTML}<ul class="fw-mobile-menu-list">
+            ${separatorHTML}
             ${this.model.content
                 .map(
                     menu => `<li>
@@ -173,6 +202,16 @@ export class MobileMenu {
     onClick(event: Event): void {
         const target = event.target as Element | null
         if (!target) {
+            return
+        }
+        const section = target.closest<HTMLElement>("[data-section-href]")
+        if (section) {
+            event.preventDefault()
+            const href = section.dataset.sectionHref
+            this.close()
+            if (href) {
+                this.editor.app.goTo(href)
+            }
             return
         }
         const submenu = target.closest<HTMLElement>("[data-menu-id]")
