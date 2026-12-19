@@ -861,7 +861,7 @@ export class HeaderbarView {
             ${closeTop}
             <div id="document-top">
                 <div id="document-top-center">
-                    ${collapsed ? "" : logoHTML}
+                    ${logoHTML}
                     <div id="document-path-row"${collapsed ? ' class="fw-hide"' : ""}>
                         ${this.getFolderPickerButton()}
                         <span id="document-path"${titleClass}${editable ? ' contenteditable="true"' : ""}>${escapeText(this.getFolderPath())}</span>

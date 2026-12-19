@@ -206,6 +206,12 @@ body.fw-editor #toolbar {
     #toggle-header-menu {
         display: none;
     }
+
+    /* Design 5 (board 41): the desktop pill menu row never fits at mobile
+       widths; the burger menu takes over. */
+    #header-navigation {
+        display: none;
+    }
 }
 
 /* The mobile menu list. */
@@ -1672,18 +1678,23 @@ html[hc="a5"] #toolbar {
         padding-left: 8px;
     }
 
+    /* Design 5 (boards 41/48): the fox logo stays visible at narrow widths
+       (it is the collapsed header's branding); only the h1 background fox is
+       dropped above. */
     #document-logo {
-        display: none;
+        left: 8px;
+        width: 26px;
+        height: 26px;
     }
 
     #header-navigation {
         margin-left: 8px;
     }
 
-    /* On narrow screens the navigator opens as a bottom sheet (design5 boards
-       44/45): a fixed panel anchored to the bottom of the viewport with
-       rounded top corners, a backdrop and a maximum height of 70% of the
-       viewport. */
+    /* Design 5 (boards 44/45): on narrow screens the navigator opens as a
+       drawer anchored under the top action bar (not a bottom sheet): a full
+       width fixed panel hanging from the top with rounded bottom corners and
+       a maximum height of 70% of the viewport. */
     #navigator {
         z-index: 90;
         position: static;
@@ -1693,9 +1704,9 @@ html[hc="a5"] #toolbar {
     #navigator-content {
         position: fixed;
         inset-inline: 0;
-        inset-block-end: 0;
-        inset-block-start: auto;
-        top: auto;
+        inset-block-start: 0;
+        inset-block-end: auto;
+        top: 0;
         right: auto;
         left: auto;
         z-index: var(--fw-z-dialog);
@@ -1704,8 +1715,8 @@ html[hc="a5"] #toolbar {
         max-height: 70vh;
         max-height: 70dvh;
         overflow-y: auto;
-        border-radius: 16px 16px 0 0;
-        box-shadow: 0 -8px 32px rgb(0 0 0 / 25%);
+        border-radius: 0 0 16px 16px;
+        box-shadow: 0 8px 32px rgb(0 0 0 / 25%);
     }
 
     /* The drag handle of the sheet. */

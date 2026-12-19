@@ -316,6 +316,23 @@ export class ModMarginboxes {
                     this.filterOptions.warning = !this.filterOptions.warning
                     this.view(this.editor.currentView)
                     break
+                case findTarget(event, "#margin-box-filter-navigator", el): {
+                    // Design 5: the margin-box bar (the grey bar on mobile)
+                    // also toggles the document navigator.
+                    const nav = this.editor.mod.navigator as
+                        | {
+                              navigatorEl: HTMLElement | null
+                              openNavigator(): void
+                              closeNavigator(): void
+                          }
+                        | undefined
+                    if (nav?.navigatorEl?.classList.contains("opened")) {
+                        nav.closeNavigator()
+                    } else {
+                        nav?.openNavigator()
+                    }
+                    break
+                }
                 case !!showMoreButton: {
                     const button = showMoreButton as Element
                     const marginBox = button.closest(".margin-box.comment") as

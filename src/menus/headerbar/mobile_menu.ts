@@ -150,13 +150,18 @@ export class MobileMenu {
                         return `<li class="fw-mobile-menu-separator" role="separator"></li>`
                     }
                     const disabled = item.disabled?.(this.editor)
-                    const label =
-                        item.type === "menu"
-                            ? gettext("More")
-                            : this.title(item)
+                    const isSubmenu = item.type === "menu"
+                    const label = isSubmenu ? gettext("More") : this.title(item)
                     return `<li>
-                        <button type="button" class="fw-mobile-menu-item" data-menu-item-id="${escapeText(item.id || "")}" data-menu-item-type="${escapeText(item.type)}"${disabled ? " disabled" : ""}>
+                        <button type="button" class="fw-mobile-menu-item${
+                            isSubmenu ? " fw-mobile-menu-submenu" : ""
+                        }" data-menu-item-id="${escapeText(item.id || "")}" data-menu-item-type="${escapeText(item.type)}"${disabled ? " disabled" : ""}>
                             <span>${escapeText(label)}</span>
+                            ${
+                                isSubmenu
+                                    ? '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>'
+                                    : ""
+                            }
                         </button>
                     </li>`
                 })
