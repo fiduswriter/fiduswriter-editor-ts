@@ -126,7 +126,7 @@ export class MobileMenu {
      */
     appSections(): {title: string; href: string}[] {
         const sections = (
-            this.editor.app.settings as
+            this.editor.app?.settings as
                 | {MOBILE_MENU_SECTIONS?: {title: string; href: string}[]}
                 | undefined
         )?.MOBILE_MENU_SECTIONS
