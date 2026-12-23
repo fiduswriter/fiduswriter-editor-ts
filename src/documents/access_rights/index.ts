@@ -1,33 +1,35 @@
 import {
     ContentMenu,
     Dialog,
-    DialogTabs,
     addAlert,
     enableDatePicker,
     ensureCSS,
-    findTarget,
-    setCheckableLabel
+    findTarget
 } from "fwtoolkit"
 import type {ContentMenuInit} from "fwtoolkit/content_menu"
 
 import {AddContactDialog} from "../../contacts/add_dialog.js"
 import type {EditorContactsApi, EditorDocumentApi} from "../../types.js"
 import {
-    collaboratorsTemplate,
-    contactsTemplate,
+    contactRowTemplate,
     createShareTokenDialogTemplate,
-    peopleTabTemplate,
-    shareLinkTabTemplate,
+    modeSwitchTemplate,
+    peoplePanelTemplate,
+    shareLinkPanelTemplate,
     shareTokenListTemplate,
     shareTokenRowTemplate
 } from "./templates.js"
+import type {AccessRightsRow} from "./templates.js"
 
-ensureCSS(staticUrl("css/fwtoolkit/checkable_list.css"))
+ensureCSS(staticUrl("css/fwtoolkit/forms.css"))
+ensureCSS(staticUrl("css/fwtoolkit/content_menu.css"))
+ensureCSS(staticUrl("css/editor/access_rights_dialog.css"))
 
 interface Contact {
     id: number | string
     type: string
     name: string
+    username?: string
     avatar?: string
 }
 
@@ -80,6 +82,17 @@ interface AccessRightMenuItem {
     selected?: boolean
 }
 
+/** Localized label per access right (menu items and row tooltips). */
+const rightsLabels = (): Record<string, string> => ({
+    write: gettext("Write"),
+    "write-tracked": gettext("Write tracked"),
+    comment: gettext("Comment"),
+    read: gettext("Read"),
+    review: gettext("Review"),
+    "read-without-comments": gettext("Read only (no comments)"),
+    "review-tracked": gettext("Review tracked")
+})
+
 /**
  * Build the collaborators list from raw access rights and document IDs.
  */
@@ -111,7 +124,9 @@ function getCollaborators(
 }
 
 /**
- * Collect access rights from the DOM inside a given container.
+ * Collect access rights from the unified contact list inside a container:
+ * checked rows submit their rights, rows that had access rights before but
+ * are now unchecked submit them as deleted.
  */
 function collectAccessRights(container: HTMLElement): AccessRight[] {
     const accessRights: AccessRight[] = []
@@ -119,13 +134,20 @@ function collectAccessRights(container: HTMLElement): AccessRight[] {
         .querySelectorAll("#share-contact .fw-collaborator-tr")
         .forEach(el => {
             const htmlEl = el as HTMLElement
-            accessRights.push({
-                holder: {
-                    id: Number.parseInt(htmlEl.dataset.id || "0"),
-                    type: htmlEl.dataset.type || ""
-                },
-                rights: htmlEl.dataset.rights || ""
-            })
+            const checkbox =
+                htmlEl.querySelector<HTMLInputElement>(".fw-ar-check")
+            const holder = {
+                id: Number.parseInt(htmlEl.dataset.id || "0"),
+                type: htmlEl.dataset.type || ""
+            }
+            if (checkbox?.checked) {
+                accessRights.push({
+                    holder,
+                    rights: htmlEl.dataset.rights || "read"
+                })
+            } else if (htmlEl.dataset.wasCollaborator === "true") {
+                accessRights.push({holder, rights: "delete"})
+            }
         })
     return accessRights
 }
@@ -135,6 +157,10 @@ function collectAccessRights(container: HTMLElement): AccessRight[] {
  *
  * Can be embedded inside another dialog (e.g. the Document Settings dialog)
  * or wrapped in its own Dialog via DocumentAccessRightsDialog.
+ *
+ * Design 5 (screens 16/17): the panel has two modes — "Access Rights"
+ * (unified contacts list with per-contact rights) and "Share link" — switched
+ * through a segmented icon switch instead of a text tab bar.
  */
 export class AccessRightsTab {
     documentIds: number[]
@@ -147,10 +173,15 @@ export class AccessRightsTab {
     settings: Record<string, unknown>
     container: HTMLElement | null
     accessRights: AccessRight[]
-    dialogTabs!: DialogTabs
+    /** Whether the "Share link" mode is available (owners, single document). */
+    canShareLink: boolean
+    mode: "people" | "sharelink"
+    /** 0: collaborators first, 1: A–Z, 2: Z–A */
+    sortMode: 0 | 1 | 2
     documentApi: EditorDocumentApi
     contactsApi: EditorContactsApi
     isOwner: boolean
+    private switchTip: HTMLElement | null = null
 
     constructor({
         documentIds,
@@ -176,6 +207,9 @@ export class AccessRightsTab {
         this.container = container || null
         this.isOwner = isOwner
         this.accessRights = []
+        this.canShareLink = isOwner && this.singleDocumentId !== null
+        this.mode = "people"
+        this.sortMode = 0
         this.documentApi = documentApi
         this.contactsApi = contactsApi
     }
@@ -195,11 +229,68 @@ export class AccessRightsTab {
             })
     }
 
-    render(): string {
+    /**
+     * Unified rows: every contact, plus collaborators that are no longer in
+     * the contacts list (so their access can still be managed/revoked).
+     */
+    getRows(): AccessRightsRow[] {
         const collaborators = getCollaborators(
             this.accessRights,
             this.documentIds
         )
+        const rows: AccessRightsRow[] = this.contacts.map(contact => {
+            const collaborator = collaborators.find(
+                col =>
+                    col.holder.type === contact.type &&
+                    col.holder.id === contact.id
+            )
+            return {
+                ...contact,
+                rights: collaborator ? collaborator.rights : "read",
+                shared: !!collaborator,
+                wasCollaborator: !!collaborator
+            }
+        })
+        collaborators.forEach(collaborator => {
+            const known = rows.some(
+                row =>
+                    row.type === collaborator.holder.type &&
+                    row.id === collaborator.holder.id
+            )
+            if (known) {
+                return
+            }
+            const source = this.accessRights.find(
+                ar =>
+                    ar.holder.type === collaborator.holder.type &&
+                    ar.holder.id === collaborator.holder.id
+            )
+            const holder = (source?.holder ?? {}) as Contact
+            rows.push({
+                id: collaborator.holder.id,
+                type: collaborator.holder.type,
+                name: holder.name || "",
+                username: holder.username || "",
+                avatar: holder.avatar,
+                rights: collaborator.rights,
+                shared: true,
+                wasCollaborator: true
+            })
+        })
+        return rows
+    }
+
+    render(): string {
+        const labels = rightsLabels()
+        const rows = this.getRows().map(row => ({
+            ...row,
+            rightLabel: labels[row.rights] || row.rights
+        }))
+        const addContactLabel =
+            (this.settings?.REGISTRATION_OPEN as boolean | undefined) ||
+            (this.settings?.SOCIALACCOUNT_OPEN as boolean | undefined)
+                ? gettext("Add contact or invite new user")
+                : gettext("Add contact")
 
         const e2eeWarningBanner = this.e2ee
             ? `<div class="e2ee-access-rights-warning">
@@ -208,34 +299,21 @@ export class AccessRightsTab {
             </div>`
             : ""
 
-        const tabs = [
-            {
-                id: "people",
-                title: gettext("People"),
-                template: () =>
-                    peopleTabTemplate({
-                        contacts: this.contacts,
-                        collaborators
-                    })
+        const html = `<div class="fw-access-rights">
+            ${e2eeWarningBanner}
+            ${this.canShareLink ? modeSwitchTemplate() : ""}
+            <div class="fw-ar-panel" id="ar-panel-people" role="tabpanel"${this.canShareLink ? ' aria-labelledby="ar-mode-people"' : ""}>
+                ${peoplePanelTemplate({
+                    rowsHtml: rows.map(row => contactRowTemplate(row)).join(""),
+                    addContactLabel
+                })}
+            </div>
+            ${
+                this.canShareLink
+                    ? `<div class="fw-ar-panel" id="ar-panel-sharelink" role="tabpanel" aria-labelledby="ar-mode-sharelink" hidden>${shareLinkPanelTemplate()}</div>`
+                    : ""
             }
-        ]
-        if (this.isOwner) {
-            tabs.push({
-                id: "sharelink",
-                title: gettext("Share link"),
-                template: () => shareLinkTabTemplate()
-            })
-        }
-
-        this.dialogTabs = new DialogTabs(tabs, {
-            onShow: index => {
-                if (this.isOwner && index === 1 && this.singleDocumentId) {
-                    this.loadShareTokens()
-                }
-            }
-        })
-
-        const html = e2eeWarningBanner + this.dialogTabs.render()
+        </div>`
 
         if (this.container) {
             this.container.innerHTML = html
@@ -249,152 +327,97 @@ export class AccessRightsTab {
             return
         }
 
-        // Add selected contacts to collaborators
-        container
-            .querySelector("#add-share-contact")
-            ?.addEventListener("click", () => {
-                const selectedData: Collaborator[] = []
-                container
-                    .querySelectorAll("#my-contacts .fw-checkable.fw-checked")
-                    .forEach(el => {
-                        const htmlEl = el as HTMLElement
-                        const collaboratorEl = container.querySelector(
-                            `#collaborator-${htmlEl.dataset.type}-${htmlEl.dataset.id}`
-                        )
-                        if (collaboratorEl) {
-                            const colRow = collaboratorEl as HTMLElement
-                            if (colRow.dataset.rights === "delete") {
-                                colRow.dataset.rights = "read"
-                                const accessRightIcon = colRow.querySelector(
-                                    ".fw-icon-access-right"
-                                )
-                                accessRightIcon?.classList.remove(
-                                    "icon-access-delete"
-                                )
-                                accessRightIcon?.classList.add(
-                                    "icon-access-read"
-                                )
-                            }
-                        } else {
-                            const collaborator = this.contacts.find(
-                                contact =>
-                                    contact.type === htmlEl.dataset.type &&
-                                    contact.id ===
-                                        Number.parseInt(
-                                            htmlEl.dataset.id || "0"
-                                        )
-                            )
-                            if (!collaborator) {
-                                console.warn(
-                                    `No contact found of type: ${htmlEl.dataset.type} id: ${htmlEl.dataset.id}.`
-                                )
-                                return
-                            }
-                            selectedData.push({
-                                holder: {
-                                    id: collaborator.id,
-                                    type: collaborator.type,
-                                    name: collaborator.name,
-                                    avatar: collaborator.avatar
-                                },
-                                rights: "read",
-                                count: 1
-                            })
-                        }
-                    })
-
-                container
-                    .querySelectorAll(
-                        "#my-contacts .checkable-label.fw-checked"
-                    )
-                    .forEach(el => el.classList.remove("fw-checked"))
-                container
-                    .querySelector("#share-contact table tbody")
-                    ?.insertAdjacentHTML(
-                        "beforeend",
-                        collaboratorsTemplate({
-                            collaborators: selectedData
-                        })
-                    )
-            })
-
-        // Inner tab switching (People / Share link)
-        this.dialogTabs.bind(container)
-
-        // Share-link actions
-        container.addEventListener("click", event => {
-            const el: {target?: Element | null} = {}
-            if (findTarget(event, "#create-share-token-btn", el)) {
-                this.openCreateShareTokenDialog()
-                return
-            }
-            if (findTarget(event, ".copy-share-token-btn", el)) {
-                const url = (
-                    (el.target as HTMLElement).closest(
-                        ".copy-share-token-btn"
-                    ) as HTMLElement | null
-                )?.dataset.url
-                if (url) {
-                    navigator.clipboard.writeText(url).then(
-                        () =>
-                            addAlert(
-                                "success",
-                                gettext("Link copied to clipboard.")
-                            ),
-                        () => addAlert("error", gettext("Could not copy link."))
-                    )
-                }
-                return
-            }
-            if (findTarget(event, ".revoke-share-token-btn", el)) {
-                const btn = (el.target as HTMLElement).closest(
-                    ".revoke-share-token-btn"
-                ) as HTMLElement
-                const tokenId = Number.parseInt(btn.dataset.tokenId || "0")
-                const rowEl = btn.closest(".share-token-row")
-                if (rowEl) {
-                    this.revokeShareToken(tokenId, rowEl as HTMLElement)
-                }
-                return
-            }
-        })
-
-        // Collaborator actions
         container.addEventListener("click", event => {
             const el: {target?: Element | null} = {}
             switch (true) {
-                case findTarget(event, ".fw-checkable", el):
-                    setCheckableLabel(el.target as HTMLElement)
-                    break
-                case findTarget(event, ".delete-collaborator", el): {
-                    const colRow = (el.target as HTMLElement).closest(
-                        ".fw-collaborator-tr"
-                    ) as HTMLElement
-                    colRow.dataset.rights = "delete"
-                    const icon = colRow.querySelector(".fw-icon-access-right")
-                    icon?.setAttribute(
-                        "class",
-                        "fw-icon-access-right icon-access-delete"
+                case findTarget(event, ".fw-ar-mode-btn", el):
+                    this.showMode(
+                        (el.target as HTMLElement).dataset.mode as
+                            "people" | "sharelink"
                     )
                     break
+                case findTarget(event, "#ar-show-sharelink", el):
+                    this.showMode("sharelink")
+                    break
+                case findTarget(event, "#create-share-token-btn", el):
+                    this.openCreateShareTokenDialog()
+                    break
+                case findTarget(event, ".copy-share-token-btn", el): {
+                    const url = (
+                        (el.target as HTMLElement).closest(
+                            ".copy-share-token-btn"
+                        ) as HTMLElement | null
+                    )?.dataset.url
+                    if (url) {
+                        navigator.clipboard.writeText(url).then(
+                            () =>
+                                addAlert(
+                                    "success",
+                                    gettext("Link copied to clipboard.")
+                                ),
+                            () =>
+                                addAlert(
+                                    "error",
+                                    gettext("Could not copy link.")
+                                )
+                        )
+                    }
+                    break
                 }
-                case findTarget(event, ".edit-right", el): {
+                case findTarget(event, ".revoke-share-token-btn", el): {
+                    const btn = (el.target as HTMLElement).closest(
+                        ".revoke-share-token-btn"
+                    ) as HTMLElement
+                    const tokenId = Number.parseInt(btn.dataset.tokenId || "0")
+                    const rowEl = btn.closest(".share-token-row")
+                    if (rowEl) {
+                        this.revokeShareToken(tokenId, rowEl as HTMLElement)
+                    }
+                    break
+                }
+                case findTarget(event, ".fw-add-button", el): {
+                    const dialog = new AddContactDialog(
+                        this.settings,
+                        this.contactsApi
+                    )
+                    dialog.init().then(contactsData => {
+                        const labels = rightsLabels()
+                        ;(contactsData as Contact[]).forEach(contactData => {
+                            if (contactData.id) {
+                                const list =
+                                    this.container?.querySelector(
+                                        "#share-contact"
+                                    )
+                                list?.insertAdjacentHTML(
+                                    "beforeend",
+                                    contactRowTemplate({
+                                        ...contactData,
+                                        rights: "read",
+                                        shared: true,
+                                        wasCollaborator: true,
+                                        rightLabel: labels.read
+                                    })
+                                )
+                                this.newContactCall(contactData)
+                            }
+                        })
+                    })
+                    break
+                }
+                case findTarget(event, ".fw-ar-sort-btn", el):
+                    this.sortMode =
+                        this.sortMode === 2
+                            ? 0
+                            : ((this.sortMode + 1) as 0 | 1 | 2)
+                    this.sortRowElements()
+                    break
+                case findTarget(event, ".edit-right-wrapper", el): {
                     const colRow = (el.target as HTMLElement).closest(
                         ".fw-collaborator-tr"
                     ) as HTMLElement
-                    const currentRight = colRow.dataset.rights || ""
-                    const menu = this.getDropdownMenu(
-                        currentRight,
-                        newRight => {
-                            colRow.dataset.rights = newRight
-                            const icon = colRow.querySelector(
-                                ".fw-icon-access-right"
-                            )
-                            icon?.setAttribute(
-                                "class",
-                                `icon-access-right icon-access-${newRight}`
-                            )
-                        }
+                    const currentRight = colRow.dataset.rights || "read"
+                    const menu = this.getDropdownMenu(currentRight, newRight =>
+                        this.updateRowRight(colRow, newRight)
                     )
                     const contentMenu = new ContentMenu({
                         menu: menu as ContentMenuInit,
@@ -402,7 +425,8 @@ export class AccessRightsTab {
                             X: (event as MouseEvent).pageX,
                             Y: (event as MouseEvent).pageY
                         },
-                        width: 200
+                        width: 311,
+                        classes: "fw-ar-rights-menu"
                     })
                     contentMenu.open()
                     break
@@ -411,6 +435,173 @@ export class AccessRightsTab {
                     break
             }
         })
+
+        // Checkboxes share/unshare a contact; the rights button appears on
+        // shared rows only.
+        container.addEventListener("change", event => {
+            const input = event.target as HTMLInputElement
+            if (!input.classList?.contains("fw-ar-check")) {
+                return
+            }
+            const row = input.closest(".fw-collaborator-tr") as HTMLElement
+            if (!row) {
+                return
+            }
+            const rightBtn = row.querySelector(
+                ".fw-ar-right-btn"
+            ) as HTMLElement | null
+            if (input.checked) {
+                if (!row.dataset.rights || row.dataset.rights === "delete") {
+                    row.dataset.rights = row.dataset.prevRights || "read"
+                }
+                row.dataset.shared = "true"
+                if (rightBtn) {
+                    rightBtn.hidden = false
+                    this.updateRowRight(row, row.dataset.rights)
+                }
+            } else {
+                if (row.dataset.rights && row.dataset.rights !== "delete") {
+                    row.dataset.prevRights = row.dataset.rights
+                }
+                row.dataset.shared = "false"
+                if (rightBtn) {
+                    rightBtn.hidden = true
+                }
+            }
+        })
+
+        // Dark tooltip naming the mode of the focused/hovered switch segment.
+        container.addEventListener("mouseover", event => {
+            const btn = (event.target as Element).closest(".fw-ar-mode-btn")
+            if (btn) {
+                this.showSwitchTip(btn as HTMLElement)
+            }
+        })
+        container.addEventListener("mouseout", event => {
+            if ((event.target as Element).closest(".fw-ar-mode-btn")) {
+                this.hideSwitchTip()
+            }
+        })
+        container.addEventListener("focusin", event => {
+            const btn = (event.target as Element).closest(".fw-ar-mode-btn")
+            if (btn) {
+                this.showSwitchTip(btn as HTMLElement)
+            }
+        })
+        container.addEventListener("focusout", event => {
+            if ((event.target as Element).closest(".fw-ar-mode-btn")) {
+                this.hideSwitchTip()
+            }
+        })
+    }
+
+    /** Show one of the two panels ("people" or "sharelink"). */
+    showMode(mode: "people" | "sharelink"): void {
+        this.mode = mode
+        this.hideSwitchTip()
+        const container = this.container
+        if (!container) {
+            return
+        }
+        container.querySelectorAll(".fw-ar-mode-btn").forEach(btn => {
+            const buttonEl = btn as HTMLElement
+            const active = buttonEl.dataset.mode === mode
+            buttonEl.classList.toggle("fw-ar-mode-active", active)
+            buttonEl.setAttribute("aria-selected", String(active))
+        })
+        const peoplePanel = container.querySelector(
+            "#ar-panel-people"
+        ) as HTMLElement | null
+        const sharelinkPanel = container.querySelector(
+            "#ar-panel-sharelink"
+        ) as HTMLElement | null
+        if (peoplePanel) {
+            peoplePanel.hidden = mode !== "people"
+        }
+        if (sharelinkPanel) {
+            sharelinkPanel.hidden = mode !== "sharelink"
+            if (mode === "sharelink" && this.singleDocumentId) {
+                this.loadShareTokens()
+            }
+        }
+    }
+
+    /** Re-order the row elements of the unified list per `sortMode`. */
+    sortRowElements(): void {
+        const list = this.container?.querySelector("#share-contact")
+        if (!list) {
+            return
+        }
+        const rows = Array.from(
+            list.querySelectorAll(".fw-collaborator-tr")
+        ) as HTMLElement[]
+        const collator = new Intl.Collator(undefined, {sensitivity: "base"})
+        const nameOf = (row: HTMLElement) => row.dataset.sortName || ""
+        const sorted = [...rows]
+        if (this.sortMode === 0) {
+            sorted.sort((a, b) => {
+                const sharedDiff =
+                    (b.dataset.shared === "true" ? 1 : 0) -
+                    (a.dataset.shared === "true" ? 1 : 0)
+                return sharedDiff !== 0
+                    ? sharedDiff
+                    : collator.compare(nameOf(a), nameOf(b))
+            })
+        } else {
+            sorted.sort((a, b) =>
+                this.sortMode === 1
+                    ? collator.compare(nameOf(a), nameOf(b))
+                    : collator.compare(nameOf(b), nameOf(a))
+            )
+        }
+        sorted.forEach(row => list.appendChild(row))
+    }
+
+    /** Sync a row's rights: data attribute, icon and button tooltip. */
+    updateRowRight(rowEl: HTMLElement, newRight: string): void {
+        rowEl.dataset.rights = newRight
+        const icon = rowEl.querySelector(".fw-icon-access-right")
+        icon?.setAttribute(
+            "class",
+            `fw-icon-access-right icon-access-${newRight}`
+        )
+        const button = rowEl.querySelector(".fw-ar-right-btn")
+        const label = rightsLabels()[newRight] || newRight
+        if (button) {
+            button.setAttribute("title", label)
+            button.setAttribute("aria-label", label)
+        }
+    }
+
+    private showSwitchTip(buttonEl: HTMLElement): void {
+        const label =
+            buttonEl.dataset.mode === "people"
+                ? gettext("Access Rights")
+                : gettext("Share link")
+        this.hideSwitchTip()
+        const tip = document.createElement("div")
+        tip.className = "fw-ar-switch-tooltip"
+        tip.setAttribute("role", "tooltip")
+        tip.textContent = label
+        document.body.appendChild(tip)
+        const rect = buttonEl.getBoundingClientRect()
+        const left = Math.max(
+            8,
+            Math.min(
+                window.innerWidth - (tip.offsetWidth || 0) - 8,
+                rect.left + rect.width / 2 - (tip.offsetWidth || 0) / 2
+            )
+        )
+        tip.style.left = `${left}px`
+        tip.style.top = `${rect.bottom + 16}px`
+        this.switchTip = tip
+    }
+
+    private hideSwitchTip(): void {
+        if (this.switchTip) {
+            this.switchTip.remove()
+            this.switchTip = null
+        }
     }
 
     getDropdownMenu(
@@ -428,7 +619,7 @@ export class AccessRightsTab {
             {
                 type: "action",
                 title: gettext("Write"),
-                icon: "pencil-alt",
+                icon: "pencil",
                 tooltip: gettext("Write"),
                 right: "write",
                 action: () => onChange("write"),
@@ -436,8 +627,8 @@ export class AccessRightsTab {
             },
             {
                 type: "action",
-                title: gettext("Write tracked only"),
-                icon: "pencil-alt",
+                title: gettext("Write tracked"),
+                icon: "pencil",
                 tooltip: gettext("Write with changes tracked"),
                 right: "write-tracked",
                 action: () => onChange("write-tracked"),
@@ -445,16 +636,16 @@ export class AccessRightsTab {
             },
             {
                 type: "action",
-                title: gettext("Comment only"),
+                title: gettext("Comment"),
                 icon: "comment",
-                tooltip: gettext("Comment"),
+                tooltip: gettext("Comment only"),
                 right: "comment",
                 action: () => onChange("comment"),
                 selected: currentRight === "comment"
             },
             {
                 type: "action",
-                title: gettext("Read only"),
+                title: gettext("Read"),
                 icon: "eye",
                 tooltip: gettext("Read"),
                 right: "read",
@@ -468,18 +659,7 @@ export class AccessRightsTab {
             },
             {
                 type: "action",
-                title: gettext("Comment only"),
-                icon: "comment",
-                tooltip: gettext(
-                    "Comment, but not see comments and chats of others"
-                ),
-                right: "review",
-                action: () => onChange("review"),
-                selected: currentRight === "review"
-            },
-            {
-                type: "action",
-                title: gettext("Read only"),
+                title: gettext("Read only (no comments)"),
                 icon: "eye",
                 tooltip: gettext(
                     "Read document but not see comments and chats of others"
@@ -490,8 +670,19 @@ export class AccessRightsTab {
             },
             {
                 type: "action",
+                title: gettext("Review"),
+                icon: "comment",
+                tooltip: gettext(
+                    "Comment, but not see comments and chats of others"
+                ),
+                right: "review",
+                action: () => onChange("review"),
+                selected: currentRight === "review"
+            },
+            {
+                type: "action",
                 title: gettext("Review tracked"),
-                icon: "pencil-alt",
+                icon: "pencil",
                 tooltip: gettext(
                     "Write with tracked changes, but not see comments and chats of others"
                 ),
@@ -678,9 +869,10 @@ export class AccessRightsTab {
                     this.onShareSuccess(accessRights)
                 }
             })
-            .catch(() =>
+            .catch(error => {
                 addAlert("error", gettext("Access rights could not be saved"))
-            )
+                throw error
+            })
     }
 }
 
@@ -745,106 +937,34 @@ export class DocumentAccessRightsDialog {
     createDialog(): void {
         const html = this.tab.render()
 
-        const buttons = [
-            {
-                text:
-                    (this.settings?.REGISTRATION_OPEN as boolean | undefined) ||
-                    (this.settings?.SOCIALACCOUNT_OPEN as boolean | undefined)
-                        ? gettext("Add contact or invite new user")
-                        : gettext("Add contact"),
-                classes: "fw-light fw-add-button",
-                click: () => {
-                    const dialog = new AddContactDialog(
-                        this.settings,
-                        this.contactsApi
-                    )
-                    dialog.init().then(contactsData => {
-                        ;(contactsData as Contact[]).forEach(contactData => {
-                            if (contactData.id) {
-                                this.tab.container
-                                    ?.querySelector(
-                                        "#my-contacts .fw-data-table-body"
-                                    )
-                                    ?.insertAdjacentHTML(
-                                        "beforeend",
-                                        contactsTemplate({
-                                            contacts: [contactData]
-                                        })
-                                    )
-                                this.tab.container
-                                    ?.querySelector(
-                                        "#share-contact table tbody"
-                                    )
-                                    ?.insertAdjacentHTML(
-                                        "beforeend",
-                                        collaboratorsTemplate({
-                                            collaborators: [
-                                                {
-                                                    holder: contactData,
-                                                    rights: "read",
-                                                    count: 1
-                                                }
-                                            ]
-                                        })
-                                    )
-                                this.newContactCall(contactData)
-                            } else {
-                                this.tab.container
-                                    ?.querySelector(
-                                        "#share-contact table tbody"
-                                    )
-                                    ?.insertAdjacentHTML(
-                                        "beforeend",
-                                        collaboratorsTemplate({
-                                            collaborators: [
-                                                {
-                                                    holder: contactData,
-                                                    rights: "read",
-                                                    count: 1
-                                                }
-                                            ]
-                                        })
-                                    )
-                            }
-                        })
-                    })
-                }
-            },
-            {
-                text: gettext("Submit"),
-                classes: "fw-dark",
-                click: () => {
-                    this.tab.submit().then(() => this.dialog.close())
-                }
-            },
-            {
-                type: "cancel" as const
-            }
-        ]
-
         this.dialog = new Dialog({
             title: gettext("Share your document with others"),
             id: "access-rights-dialog",
-            width: 820,
-            height: 440,
+            width: 690,
+            height: 480,
             body: html,
             buttonsTop: true,
-            buttons
+            buttons: [
+                {
+                    text: gettext("Submit"),
+                    id: "access-rights-submit",
+                    classes: "fw-green fw-dialog-button-primary",
+                    click: () => {
+                        this.tab
+                            .submit()
+                            .then(() => this.dialog.close())
+                            .catch(() => false)
+                    }
+                },
+                {
+                    type: "cancel" as const
+                }
+            ]
         })
         this.dialog.open()
 
         // Set the container so events/bindings work on the dialog element
         this.tab.container = this.dialog.dialogEl
         this.tab.bindEvents()
-
-        // Hide the share-link tab when multiple documents are selected
-        if (!this.tab.singleDocumentId) {
-            const shareTab = this.dialog.dialogEl.querySelector(
-                ".fw-tabs-nav .fw-tab-link a[href='#sharelink']"
-            )?.parentNode
-            if (shareTab) {
-                ;(shareTab as HTMLElement).style.display = "none"
-            }
-        }
     }
 }

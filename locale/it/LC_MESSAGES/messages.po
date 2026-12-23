@@ -79,6 +79,9 @@ msgstr "Accettare o rifiutare una modifica nell'editor di unione al centro o nel
 msgid "Access level"
 msgstr "Livello di accesso"
 
+msgid "Access Rights"
+msgstr "Diritti di accesso"
+
 msgid "Access rights could not be saved"
 msgstr "Non è stato possibile salvare i diritti di accesso"
 
@@ -358,9 +361,6 @@ msgstr "Codice"
 msgid "Code block"
 msgstr "Blocco di codice"
 
-msgid "Collaborators"
-msgstr "Collaboratori"
-
 msgid "Column style"
 msgstr "Stile colonna"
 
@@ -408,9 +408,6 @@ msgstr "Configura la tabella."
 
 msgid "Confirm"
 msgstr "Conferma\""
-
-msgid "Contacts"
-msgstr "Contatti"
 
 msgid "Continuous checking"
 msgstr "Controllo continuo"
@@ -1015,8 +1012,8 @@ msgstr "E-mail non valido!"
 msgid "Invalid Share Link"
 msgstr "Collegamento di condivisione non valido"
 
-msgid "Invite"
-msgstr "Invitare"
+msgid "Invite helpers (from contacts)"
+msgstr ""
 
 msgid "Invite you received"
 msgstr "Invito ricevuto"
@@ -1167,12 +1164,6 @@ msgstr "Sposta le figure nella parte superiore della pagina invece di interrompe
 
 msgid "Moves tables to the top of the page instead of interrupting the text flow. A custom document style can override this."
 msgstr "Sposta le tabelle nella parte superiore della pagina invece di interrompere il flusso del testo. Uno stile di documento personalizzato può sovrascriverlo."
-
-msgid "My collaborators"
-msgstr "I miei collaboratori"
-
-msgid "My contacts"
-msgstr "I miei contatti"
 
 msgid "My sources"
 msgstr "Le mie risorse"
@@ -1326,9 +1317,6 @@ msgstr "PDF/A-4 (archivio)"
 
 msgid "PDF/UA (accessible, tagged)"
 msgstr "PDF/UA (accessibile, contrassegnato)"
-
-msgid "People"
-msgstr "Persone"
 
 msgid "Place figures as page floats"
 msgstr "Posiziona le figure mentre la pagina fluttua"
@@ -1681,6 +1669,10 @@ msgstr "Impossibile generare il file di istantanea."
 msgid "Snapshot saved."
 msgstr "Istantanea salvata."
 
+#: book/assets/js/modules/books/templates.js:555
+msgid "Sort"
+msgstr "Ordina"
+
 msgid "Spanish"
 msgstr "Spagnolo"
 
@@ -1965,6 +1957,9 @@ msgstr "Avvolto in blockquote"
 
 msgid "Write"
 msgstr "Scrivi"
+
+msgid "Write tracked"
+msgstr "Scrivi tracciato"
 
 msgid "Write tracked only"
 msgstr "Scrivi solo tracciato"

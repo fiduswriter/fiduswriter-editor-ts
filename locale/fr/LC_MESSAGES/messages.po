@@ -79,6 +79,9 @@ msgstr "Accepter ou refuser une modification dans l'éditeur de fusion au milieu
 msgid "Access level"
 msgstr "Niveau d'accès"
 
+msgid "Access Rights"
+msgstr "Droits d'accès"
+
 msgid "Access rights could not be saved"
 msgstr "Les droits d'accès n'ont pas pu être enregistrés"
 
@@ -358,9 +361,6 @@ msgstr "Code"
 msgid "Code block"
 msgstr "Bloc de code"
 
-msgid "Collaborators"
-msgstr "Collaborateurs"
-
 msgid "Column style"
 msgstr "Style de colonne"
 
@@ -408,9 +408,6 @@ msgstr "Configurez la table."
 
 msgid "Confirm"
 msgstr "Confirmer\""
-
-msgid "Contacts"
-msgstr "Contacts"
 
 msgid "Continuous checking"
 msgstr "Vérification continue"
@@ -1015,8 +1012,8 @@ msgstr "Email invalide!"
 msgid "Invalid Share Link"
 msgstr "Lien de partage invalide"
 
-msgid "Invite"
-msgstr "Inviter"
+msgid "Invite helpers (from contacts)"
+msgstr ""
 
 msgid "Invite you received"
 msgstr "Invitation reçue"
@@ -1167,12 +1164,6 @@ msgstr "Déplace les figures vers le haut de la page au lieu d'interrompre le fl
 
 msgid "Moves tables to the top of the page instead of interrupting the text flow. A custom document style can override this."
 msgstr "Déplace les tableaux vers le haut de la page au lieu d'interrompre le flux du texte. Un style de document personnalisé peut remplacer cela."
-
-msgid "My collaborators"
-msgstr "Mes collaborateurs"
-
-msgid "My contacts"
-msgstr "Mes contacts"
 
 msgid "My sources"
 msgstr "Mes sources"
@@ -1326,9 +1317,6 @@ msgstr "PDF/A-4 (archives)"
 
 msgid "PDF/UA (accessible, tagged)"
 msgstr "PDF/UA (accessible, balisé)"
-
-msgid "People"
-msgstr "Personnes"
 
 msgid "Place figures as page floats"
 msgstr "Placer les figures lorsque la page flotte"
@@ -1681,6 +1669,10 @@ msgstr "Le fichier de l'instantané n'a pas pu être généré."
 msgid "Snapshot saved."
 msgstr "Instantané enregistré."
 
+#: book/assets/js/modules/books/templates.js:555
+msgid "Sort"
+msgstr "Trier"
+
 msgid "Spanish"
 msgstr "Espagnol"
 
@@ -1965,6 +1957,9 @@ msgstr "Enveloppé dans une citation"
 
 msgid "Write"
 msgstr "Écrire"
+
+msgid "Write tracked"
+msgstr "Écrire suivi"
 
 msgid "Write tracked only"
 msgstr "Écriture suivie uniquement"

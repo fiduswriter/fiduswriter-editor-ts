@@ -1,21 +1,20 @@
-import {avatarTemplate, escapeText} from "fwtoolkit"
+import {escapeText} from "fwtoolkit"
 
 interface Contact {
     id: number | string
     type: string
     name: string
+    username?: string
+    avatar?: string
 }
 
-interface CollaboratorHolder {
-    id: number | string
-    type: string
-    name: string
-}
-
-interface Collaborator {
-    holder: CollaboratorHolder
+/** One unified row of the "invite helpers" list. */
+export interface AccessRightsRow extends Contact {
     rights: string
-    count?: number
+    shared: boolean
+    wasCollaborator: boolean
+    /** Localized label of `rights`, shown as the rights button tooltip. */
+    rightLabel?: string
 }
 
 interface ShareToken {
@@ -26,45 +25,79 @@ interface ShareToken {
     share_url: string
 }
 
-export const peopleTabTemplate = ({
-    contacts,
-    collaborators
-}: {
-    contacts: Contact[]
-    collaborators: Collaborator[]
-}) =>
-    `<div id="my-contacts" class="fw-ar-container">
-        <h3 class="fw-green-title">${gettext("My contacts")}</h3>
-        <table class="fw-data-table">
-            <thead class="fw-data-table-header"><tr><th width="337">${gettext("Contacts")}</th></tr></thead>
-            <tbody class="fw-data-table-body fw-small">
-                ${contactsTemplate({contacts})}
-            </tbody>
-        </table>
-    </div>
-    <span id="add-share-contact" class="fw-button fw-large fw-square fw-light fw-ar-button">
-        <i class="fa-solid fa-caret-right"></i>
-    </span>
-    <div id="share-contact" class="fw-ar-container">
-        <h3 class="fw-green-title">${gettext("My collaborators")}</h3>
-        <table class="fw-data-table tablesorter">
-            <thead class="fw-data-table-header"><tr>
-                    <th width="217">${gettext("Collaborators")}</th>
-                    <th width="50" align="center">${gettext("Rights")}</th>
-                    <th width="50" align="center">${gettext("Delete")}</th>
-            </tr></thead>
-            <tbody class="fw-data-table-body fw-small">
-                ${collaboratorsTemplate({collaborators})}
-            </tbody>
-        </table>
+/**
+ * Design 5 (screen 16): a two-segment icon switch that toggles between the
+ * "Access Rights" (people) panel and the "Share link" panel. The active
+ * segment is a dark half-pill; a dark tooltip below the segment names the
+ * current mode.
+ */
+export const modeSwitchTemplate = () =>
+    `<div class="fw-ar-mode-switch" role="tablist">
+        <button type="button" class="fw-ar-mode-btn fw-ar-mode-active" data-mode="people" id="ar-mode-people" role="tab" aria-selected="true" aria-controls="ar-panel-people" aria-label="${gettext("Access Rights")}">
+            <i class="fa-solid fa-key" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="fw-ar-mode-btn" data-mode="sharelink" id="ar-mode-sharelink" role="tab" aria-selected="false" aria-controls="ar-panel-sharelink" aria-label="${gettext("Share link")}">
+            <i class="fa-brands fa-git-alt" aria-hidden="true"></i>
+        </button>
     </div>`
 
-export const shareLinkTabTemplate = () =>
+/** The "invite helpers" panel: header row, unified contact list, share-link CTA. */
+export const peoplePanelTemplate = ({
+    rowsHtml,
+    addContactLabel
+}: {
+    rowsHtml: string
+    addContactLabel: string
+}) =>
+    `<div class="fw-ar-list-header">
+        <span class="fw-ar-list-title">${gettext("Invite helpers (from contacts)")}</span>
+        <button type="button" class="fw-ar-sort-btn" title="${gettext("Sort")}" aria-label="${gettext("Sort")}">
+            <i class="fa-solid fa-sort" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="fw-button fw-light fw-square fw-add-button" title="${escapeText(addContactLabel)}" aria-label="${escapeText(addContactLabel)}">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+        </button>
+    </div>
+    <div class="fw-ar-list" id="share-contact">
+        ${rowsHtml}
+    </div>
+    <div class="fw-ar-footer">
+        <button type="button" class="fw-button fw-green" id="ar-show-sharelink">
+            ${gettext("Share link")}
+        </button>
+    </div>`
+
+/** A single row of the unified contact/collaborator list. */
+export const contactRowTemplate = ({
+    id,
+    type,
+    name,
+    username,
+    rights,
+    shared,
+    wasCollaborator,
+    rightLabel
+}: AccessRightsRow) => {
+    const inputId = `ar-check-${type}-${id}`
+    const subName = username && username !== name ? ` (${username})` : ""
+    return `<div class="fw-ar-row fw-collaborator-tr" id="collaborator-${type}-${id}" data-type="${type}" data-id="${id}" data-rights="${rights}" data-shared="${shared}" data-was-collaborator="${wasCollaborator}" data-sort-name="${escapeText(name || "")}">
+        <input type="checkbox" class="fw-check fw-ar-check" id="${inputId}" data-type="${type}" data-id="${id}"${shared ? " checked" : ""} aria-label="${escapeText(name || "")}">
+        <label for="${inputId}" aria-hidden="true"></label>
+        <label for="${inputId}" class="fw-ar-name-label"><span class="fw-ar-name">${escapeText(name || "")}</span><span class="fw-ar-subname">${escapeText(subName)}</span></label>
+        <button type="button" class="fw-ar-right-btn edit-right-wrapper" title="${escapeText(rightLabel || rights)}" aria-label="${escapeText(rightLabel || rights)}"${shared ? "" : " hidden"}>
+            <i class="fw-icon-access-right icon-access-${rights}"></i>
+            <i class="fa-solid fa-caret-down edit-right" aria-hidden="true"></i>
+        </button>
+    </div>`
+}
+
+/** The share-link panel: token list plus the create button. */
+export const shareLinkPanelTemplate = () =>
     `<div id="share-token-list">
         <p class="fw-ar-loading">${gettext("Loading…")}</p>
     </div>
-    <button class="fw-button fw-light" id="create-share-token-btn">
-        <i class="fa-solid fa-plus"></i>&nbsp;${gettext("Create new share link")}
+    <button type="button" class="fw-button fw-green" id="create-share-token-btn">
+        <i class="fa-solid fa-plus" aria-hidden="true"></i>&nbsp;${gettext("Create new share link")}
     </button>`
 
 /** The list of active share-link tokens for a single document */
@@ -155,60 +188,3 @@ export const createShareTokenDialogTemplate = (
             }
         </tbody>
     </table>`
-
-/** The template for an individual row in the left hand side list of users (all contacts) of the access rights dialogue. */
-export const contactsTemplate = ({contacts}: {contacts: Contact[]}) =>
-    contacts
-        .map(
-            contact =>
-                `<tr>
-            <td width="337" data-id="${contact.id}" data-type="${contact.type}" class="fw-checkable fw-checkable-td">
-                <span>${avatarTemplate({user: contact})}</span>
-                <span class="fw-inline">
-                ${
-                    contact.type === "userinvite"
-                        ? `${gettext("Invite")}:&nbsp;`
-                        : ""
-                }
-                    ${escapeText(contact.name || "")}
-
-                </span>
-            </td>
-        </tr>`
-        )
-        .join("")
-
-/** The template for the right hand side list of users (the collaborators of the current document) of the access rights dialogue. */
-export const collaboratorsTemplate = ({
-    collaborators
-}: {
-    collaborators: Collaborator[]
-}) =>
-    collaborators
-        .map(
-            collaborator =>
-                `<tr id="collaborator-${collaborator.holder.type}-${collaborator.holder.id}"
-    data-type="${collaborator.holder.type}" data-id="${collaborator.holder.id}"
-    class="fw-collaborator-tr" data-rights="${collaborator.rights}">
-        <td width="215">
-            <span>${avatarTemplate({user: collaborator.holder})}</span>
-            <span class="fw-inline">${
-                collaborator.holder.type === "userinvite"
-                    ? `${gettext("Invite")}: `
-                    : ""
-            }${escapeText(collaborator.holder.name || "")}</span>
-        </td>
-        <td width="50" align="center">
-            <div class="fw-inline edit-right-wrapper">
-                <i class="fw-icon-access-right icon-access-${collaborator.rights}"></i>
-                <i class="fa-solid fa-caret-down edit-right"></i>
-            </div>
-        </td>
-        <td width="50" align="center">
-            <span class="delete-collaborator fw-inline" data-rights="delete">
-                <i class="fa-solid fa-trash-alt fw-link-text"></i>
-            </span>
-        </td>
-    </tr>`
-        )
-        .join("")

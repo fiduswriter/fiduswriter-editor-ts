@@ -79,6 +79,9 @@ msgstr "Приемането или отхвърлянето на промяна
 msgid "Access level"
 msgstr "Ниво на достъп"
 
+msgid "Access Rights"
+msgstr "Права за достъп"
+
 msgid "Access rights could not be saved"
 msgstr "Правата за достъп не можаха да бъдат запазени"
 
@@ -358,9 +361,6 @@ msgstr "Код"
 msgid "Code block"
 msgstr "Кодов блок"
 
-msgid "Collaborators"
-msgstr "Сътрудници"
-
 msgid "Column style"
 msgstr "Стил на колона"
 
@@ -408,9 +408,6 @@ msgstr "Конфигурирайте таблицата."
 
 msgid "Confirm"
 msgstr "Потвърди\""
-
-msgid "Contacts"
-msgstr "Контакти"
 
 msgid "Continuous checking"
 msgstr "Непрекъсната проверка"
@@ -1015,8 +1012,8 @@ msgstr "Грешен имейл!"
 msgid "Invalid Share Link"
 msgstr "Невалидна връзка за споделяне"
 
-msgid "Invite"
-msgstr "каня"
+msgid "Invite helpers (from contacts)"
+msgstr ""
 
 msgid "Invite you received"
 msgstr "Покана, която сте получили"
@@ -1167,12 +1164,6 @@ msgstr "Премества фигурите в горната част на ст
 
 msgid "Moves tables to the top of the page instead of interrupting the text flow. A custom document style can override this."
 msgstr "Премества таблиците в горната част на страницата, вместо да прекъсва текстовия поток. Персонализиран стил на документ може да замени това."
-
-msgid "My collaborators"
-msgstr "Моите приноси"
-
-msgid "My contacts"
-msgstr "Моите контати"
 
 msgid "My sources"
 msgstr "Моите източници"
@@ -1326,9 +1317,6 @@ msgstr "PDF/A-4 (архивен)"
 
 msgid "PDF/UA (accessible, tagged)"
 msgstr "PDF/UA (достъпен, маркиран)"
-
-msgid "People"
-msgstr "хора"
 
 msgid "Place figures as page floats"
 msgstr "Поставете фигурите като плаващи страници"
@@ -1681,6 +1669,10 @@ msgstr "Файлът за снимка не можа да бъде генери�
 msgid "Snapshot saved."
 msgstr "Снимката е запазена."
 
+#: book/assets/js/modules/books/templates.js:555
+msgid "Sort"
+msgstr "Сортиране"
+
 msgid "Spanish"
 msgstr "Испански"
 
@@ -1965,6 +1957,9 @@ msgstr "Увита в блокчейн"
 
 msgid "Write"
 msgstr "Напиши"
+
+msgid "Write tracked"
+msgstr "Пишете проследено"
 
 msgid "Write tracked only"
 msgstr "Пишете само проследявани"

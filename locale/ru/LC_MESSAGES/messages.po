@@ -79,6 +79,9 @@ msgstr "Принятие или отклонение изменения в ре�
 msgid "Access level"
 msgstr "Уровень доступа"
 
+msgid "Access Rights"
+msgstr "Права доступа"
+
 msgid "Access rights could not be saved"
 msgstr "Права доступа не удалось сохранить."
 
@@ -358,9 +361,6 @@ msgstr "Код"
 msgid "Code block"
 msgstr "Кодовый блок"
 
-msgid "Collaborators"
-msgstr "Соавторы"
-
 msgid "Column style"
 msgstr "Стиль столбца"
 
@@ -408,9 +408,6 @@ msgstr "Настройте таблицу."
 
 msgid "Confirm"
 msgstr "Подтвердить\""
-
-msgid "Contacts"
-msgstr "Контакты"
 
 msgid "Continuous checking"
 msgstr "Непрерывная проверка"
@@ -1015,8 +1012,8 @@ msgstr "Неверный адрес электронной почты!"
 msgid "Invalid Share Link"
 msgstr "Неверная ссылка для общего доступа"
 
-msgid "Invite"
-msgstr "Приглашать"
+msgid "Invite helpers (from contacts)"
+msgstr ""
 
 msgid "Invite you received"
 msgstr "Приглашение вы получили"
@@ -1167,12 +1164,6 @@ msgstr "Перемещает рисунки в верхнюю часть стр�
 
 msgid "Moves tables to the top of the page instead of interrupting the text flow. A custom document style can override this."
 msgstr "Перемещает таблицы в верхнюю часть страницы вместо прерывания потока текста. Пользовательский стиль документа может переопределить это."
-
-msgid "My collaborators"
-msgstr "Мои сотрудники"
-
-msgid "My contacts"
-msgstr "Мои контакты"
 
 msgid "My sources"
 msgstr "Мои источники"
@@ -1326,9 +1317,6 @@ msgstr "PDF/A-4 (архив)"
 
 msgid "PDF/UA (accessible, tagged)"
 msgstr "PDF/UA (доступный, с тегами)"
-
-msgid "People"
-msgstr "Люди"
 
 msgid "Place figures as page floats"
 msgstr "Размещайте фигуры в виде плавающих страниц"
@@ -1681,6 +1669,10 @@ msgstr "Не удалось создать файл снимка."
 msgid "Snapshot saved."
 msgstr "Снимок сохранен."
 
+#: book/assets/js/modules/books/templates.js:555
+msgid "Sort"
+msgstr "Сортировать"
+
 msgid "Spanish"
 msgstr "испанский"
 
@@ -1965,6 +1957,9 @@ msgstr "Завернуто в цитату"
 
 msgid "Write"
 msgstr "Писать"
+
+msgid "Write tracked"
+msgstr "Запись отслеживается"
 
 msgid "Write tracked only"
 msgstr "Пишите только отслеживаемые"

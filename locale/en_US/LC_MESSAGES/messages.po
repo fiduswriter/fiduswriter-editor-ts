@@ -79,6 +79,9 @@ msgstr "Accepting or rejecting a change in the merge editor in the middle or the
 msgid "Access level"
 msgstr "Access level"
 
+msgid "Access Rights"
+msgstr "Access Rights"
+
 msgid "Access rights could not be saved"
 msgstr "Access rights could not be saved"
 
@@ -358,9 +361,6 @@ msgstr "Code"
 msgid "Code block"
 msgstr "Code block"
 
-msgid "Collaborators"
-msgstr "Collaborators"
-
 msgid "Column style"
 msgstr "Column style"
 
@@ -408,9 +408,6 @@ msgstr "Configure the table."
 
 msgid "Confirm"
 msgstr "Confirm\""
-
-msgid "Contacts"
-msgstr "Contacts"
 
 msgid "Continuous checking"
 msgstr "Continuous checking"
@@ -1015,8 +1012,8 @@ msgstr "Invalid email!"
 msgid "Invalid Share Link"
 msgstr "Invalid Share Link"
 
-msgid "Invite"
-msgstr "Invite"
+msgid "Invite helpers (from contacts)"
+msgstr ""
 
 msgid "Invite you received"
 msgstr "Invite you received"
@@ -1167,12 +1164,6 @@ msgstr "Moves figures to the top of the page instead of interrupting the text fl
 
 msgid "Moves tables to the top of the page instead of interrupting the text flow. A custom document style can override this."
 msgstr "Moves tables to the top of the page instead of interrupting the text flow. A custom document style can override this."
-
-msgid "My collaborators"
-msgstr "My collaborators"
-
-msgid "My contacts"
-msgstr "My contacts"
 
 msgid "My sources"
 msgstr "My sources"
@@ -1326,9 +1317,6 @@ msgstr "PDF/A-4 (archival)"
 
 msgid "PDF/UA (accessible, tagged)"
 msgstr "PDF/UA (accessible, tagged)"
-
-msgid "People"
-msgstr "People"
 
 msgid "Place figures as page floats"
 msgstr "Place figures as page floats"
@@ -1681,6 +1669,10 @@ msgstr "Snapshot file could not be generated."
 msgid "Snapshot saved."
 msgstr "Snapshot saved."
 
+#: book/assets/js/modules/books/templates.js:555
+msgid "Sort"
+msgstr "Sort"
+
 msgid "Spanish"
 msgstr "Spanish"
 
@@ -1965,6 +1957,9 @@ msgstr "Wrapped into blockquote"
 
 msgid "Write"
 msgstr "Write"
+
+msgid "Write tracked"
+msgstr "Write tracked"
 
 msgid "Write tracked only"
 msgstr "Write tracked only"

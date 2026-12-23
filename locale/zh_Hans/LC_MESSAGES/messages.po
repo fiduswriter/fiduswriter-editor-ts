@@ -79,6 +79,9 @@ msgstr "接受或拒绝中间的合并编辑器或右侧的离线编辑器中的
 msgid "Access level"
 msgstr "访问级别"
 
+msgid "Access Rights"
+msgstr "访问权"
+
 msgid "Access rights could not be saved"
 msgstr "无法保存访问权限"
 
@@ -358,9 +361,6 @@ msgstr "代码"
 msgid "Code block"
 msgstr "代码块"
 
-msgid "Collaborators"
-msgstr "合作者"
-
 msgid "Column style"
 msgstr "栏目样式"
 
@@ -408,9 +408,6 @@ msgstr "配置表。"
 
 msgid "Confirm"
 msgstr "确认\""
-
-msgid "Contacts"
-msgstr "联系人"
 
 msgid "Continuous checking"
 msgstr "持续检查"
@@ -1015,8 +1012,8 @@ msgstr "无效的电子邮件！"
 msgid "Invalid Share Link"
 msgstr "分享链接无效"
 
-msgid "Invite"
-msgstr "邀请"
+msgid "Invite helpers (from contacts)"
+msgstr ""
 
 msgid "Invite you received"
 msgstr "您收到的邀请"
@@ -1167,12 +1164,6 @@ msgstr "将数字移动到页面顶部而不是中断文本流。自定义文档
 
 msgid "Moves tables to the top of the page instead of interrupting the text flow. A custom document style can override this."
 msgstr "将表格移动到页面顶部而不是中断文本流。自定义文档样式可以覆盖它。"
-
-msgid "My collaborators"
-msgstr "我的合作者"
-
-msgid "My contacts"
-msgstr "我的联系人"
 
 msgid "My sources"
 msgstr "我的消息来源"
@@ -1326,9 +1317,6 @@ msgstr "PDF/A-4（存档）"
 
 msgid "PDF/UA (accessible, tagged)"
 msgstr "PDF/UA（可访问，已标记）"
-
-msgid "People"
-msgstr "人们"
 
 msgid "Place figures as page floats"
 msgstr "将图形放置在页面浮动中"
@@ -1681,6 +1669,10 @@ msgstr "无法生成快照文件。"
 msgid "Snapshot saved."
 msgstr "快照已保存。"
 
+#: book/assets/js/modules/books/templates.js:555
+msgid "Sort"
+msgstr "排序"
+
 msgid "Spanish"
 msgstr "西班牙语"
 
@@ -1965,6 +1957,9 @@ msgstr "包裹在块引用中"
 
 msgid "Write"
 msgstr "写"
+
+msgid "Write tracked"
+msgstr "写入跟踪"
 
 msgid "Write tracked only"
 msgstr "仅写入跟踪"

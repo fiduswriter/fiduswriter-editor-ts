@@ -79,6 +79,9 @@ msgstr "中央のマージ エディターまたは右側のオフライン エ�
 msgid "Access level"
 msgstr "アクセスレベル"
 
+msgid "Access Rights"
+msgstr "アクセス権"
+
 msgid "Access rights could not be saved"
 msgstr "アクセス権を保存できませんでした"
 
@@ -358,9 +361,6 @@ msgstr "コード"
 msgid "Code block"
 msgstr "コードブロック"
 
-msgid "Collaborators"
-msgstr "共同編集者"
-
 msgid "Column style"
 msgstr "列のスタイル"
 
@@ -408,9 +408,6 @@ msgstr "テーブルを設定します。"
 
 msgid "Confirm"
 msgstr "確認\""
-
-msgid "Contacts"
-msgstr "連絡先"
 
 msgid "Continuous checking"
 msgstr "継続的なチェック"
@@ -1015,8 +1012,8 @@ msgstr "無効なメールです!"
 msgid "Invalid Share Link"
 msgstr "無効な共有リンク"
 
-msgid "Invite"
-msgstr "招待"
+msgid "Invite helpers (from contacts)"
+msgstr ""
 
 msgid "Invite you received"
 msgstr "受け取った招待状"
@@ -1167,12 +1164,6 @@ msgstr "テキストの流れを中断するのではなく、図をページの
 
 msgid "Moves tables to the top of the page instead of interrupting the text flow. A custom document style can override this."
 msgstr "テキストの流れを中断するのではなく、表をページの先頭に移動します。カスタム ドキュメント スタイルはこれをオーバーライドできます。"
-
-msgid "My collaborators"
-msgstr "私の共同編集者"
-
-msgid "My contacts"
-msgstr "私の連絡先"
 
 msgid "My sources"
 msgstr "私の情報源"
@@ -1326,9 +1317,6 @@ msgstr "PDF/A-4（アーカイブ）"
 
 msgid "PDF/UA (accessible, tagged)"
 msgstr "PDF/UA (アクセス可能、タグ付き)"
-
-msgid "People"
-msgstr "人々"
 
 msgid "Place figures as page floats"
 msgstr "図をページフロートとして配置する"
@@ -1681,6 +1669,10 @@ msgstr "スナップショットファイルを生成できませんでした。
 msgid "Snapshot saved."
 msgstr "スナップショットが保存されました。"
 
+#: book/assets/js/modules/books/templates.js:555
+msgid "Sort"
+msgstr "並べ替え"
+
 msgid "Spanish"
 msgstr "スペイン語"
 
@@ -1965,6 +1957,9 @@ msgstr "ブロッククォートにラップされる"
 
 msgid "Write"
 msgstr "編集"
+
+msgid "Write tracked"
+msgstr "変更履歴付き編集"
 
 msgid "Write tracked only"
 msgstr "書き込み追跡のみ"

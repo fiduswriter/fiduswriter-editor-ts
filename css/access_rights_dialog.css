@@ -1,69 +1,365 @@
-#access-rights-dialog .fw-green-title {
-    margin-bottom: 25px;
-}
+/*
+ * Document access rights / sharing panel (Design 5, boards
+ * 16/17 "Citation Box Dokumenten Settings").
+ *
+ * Everything is scoped under `.fw-access-rights` (the wrapper rendered by
+ * AccessRightsTab) so the book sharing dialog — which reuses the
+ * `#access-rights-dialog` id and the legacy two-table layout — is unaffected.
+ */
 
-#access-rights-dialog .edit-right {
-    cursor: pointer;
-}
-
-/* People tab: keep existing side-by-side layout */
-#access-rights-dialog #people {
-    display: flex;
-    align-items: flex-start;
-}
-
-/* Share-link tab */
-#access-rights-dialog #sharelink {
+/* ------------------------------------------------------------------
+ * Layout
+ * ------------------------------------------------------------------ */
+.fw-access-rights {
     display: flex;
     flex-direction: column;
+    gap: 20px;
+    height: 100%;
+}
+
+.fw-access-rights .fw-ar-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.fw-access-rights .fw-ar-panel[hidden] {
+    display: none;
+}
+
+/* ------------------------------------------------------------------
+ * Mode switch (screen 16): 140×60 pill, active segment is a dark
+ * half-pill, inactive icon at 50%.
+ * ------------------------------------------------------------------ */
+.fw-access-rights .fw-ar-mode-switch {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 140px;
+    height: 60px;
+    padding: 0;
+    border-radius: 30px;
+    background-color: var(--fw-surface-2);
+    overflow: hidden;
+}
+
+.fw-access-rights .fw-ar-mode-btn {
+    display: inline-flex;
+    flex: 1 1 50%;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0 none;
+    background-color: transparent;
+    color: rgb(58 58 58 / 50%);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        background-color var(--fw-motion-fast) var(--fw-motion-ease),
+        color var(--fw-motion-fast) var(--fw-motion-ease);
+}
+
+.fw-access-rights .fw-ar-mode-btn:hover {
+    color: var(--fw-text-primary);
+}
+
+.fw-access-rights .fw-ar-mode-btn.fw-ar-mode-active {
+    background-color: var(--fw-surface-inverse);
+    color: #ffffff;
+}
+
+.fw-access-rights .fw-ar-mode-btn:focus-visible {
+    outline: 2px solid var(--fw-focus);
+    outline-offset: -4px;
+    border-radius: 30px;
+}
+
+/* Dark tooltip naming the active mode, portaled to <body> so the scrolling
+   dialog content cannot clip it. */
+.fw-ar-switch-tooltip {
+    position: fixed;
+    z-index: 10000;
+    padding: 3px 10px;
+    background-color: var(--fw-surface-inverse);
+    color: #ffffff;
+    font-family: var(--fw-font-sans);
+    font-size: 11px;
+    font-weight: var(--fw-font-weight-light);
+    line-height: 16px;
+    border-radius: var(--fw-radius-control);
+    box-shadow: var(--fw-shadow-1);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.fw-ar-switch-tooltip::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 0 5px 5px;
+    border-style: solid;
+    border-color: transparent transparent var(--fw-surface-inverse);
+}
+
+/* ------------------------------------------------------------------
+ * Unified contacts list (screen 16)
+ * ------------------------------------------------------------------ */
+.fw-access-rights .fw-ar-list-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
     gap: 8px;
 }
 
-#access-rights-dialog .share-token-row {
-    border: 1px solid #dddddd;
-    border-radius: 4px;
-    padding: 8px 10px;
-    margin-bottom: 6px;
-    background: #fafafa;
+.fw-access-rights .fw-ar-list-header .fw-add-button {
+    margin-left: auto;
 }
 
-#access-rights-dialog .share-token-meta {
-    margin-bottom: 5px;
+/* The legacy `.fw-add-button::after` draws a second circle-plus glyph; this
+   button already renders its own icon. */
+.fw-access-rights .fw-add-button::after {
+    display: none;
+}
+
+.fw-access-rights .fw-ar-list-title {
+    font-weight: var(--fw-font-weight-medium);
+}
+
+.fw-access-rights .fw-ar-sort-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--fw-hit-area);
+    height: var(--fw-hit-area);
+    margin: -10px 0;
+    padding: 0;
+    border: 0 none;
+    border-radius: var(--fw-radius-circle);
+    background: transparent;
+    color: var(--fw-text-primary);
+    font-size: var(--fw-font-size-md);
+    cursor: pointer;
+}
+
+.fw-access-rights .fw-ar-sort-btn:hover {
+    background-color: var(--fw-surface-2);
+}
+
+.fw-access-rights .fw-ar-sort-btn:focus-visible {
+    outline: 2px solid var(--fw-focus);
+    outline-offset: 2px;
+}
+
+.fw-access-rights .fw-ar-list {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 254px;
+    overflow-y: auto;
+}
+
+.fw-access-rights .fw-ar-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 59px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgb(196 196 196 / 50%);
+}
+
+.fw-access-rights .fw-ar-row:last-child {
+    border-bottom: 0 none;
+}
+
+/* The name doubles as the checkbox label: clicking it toggles sharing. */
+.fw-access-rights .fw-ar-name-label {
+    display: inline-flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: baseline;
+    gap: 2px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.fw-access-rights .fw-ar-name {
+    font-weight: var(--fw-font-weight-medium);
+}
+
+.fw-access-rights .fw-ar-subname {
+    font-weight: var(--fw-font-weight-normal);
+}
+
+.fw-access-rights .fw-ar-right-btn {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: var(--fw-hit-area);
+    min-height: var(--fw-hit-area);
+    margin: -10px 0;
+    padding: 0 8px;
+    border: 0 none;
+    border-radius: var(--fw-radius-circle);
+    background: transparent;
+    color: var(--fw-text-primary);
+    font-size: var(--fw-font-size-md);
+    cursor: pointer;
+}
+
+.fw-access-rights .fw-ar-right-btn[hidden] {
+    display: none;
+}
+
+.fw-access-rights .fw-ar-right-btn:hover,
+.fw-access-rights .fw-ar-right-btn:focus-visible {
+    color: var(--fw-brand);
+}
+
+.fw-access-rights .fw-ar-right-btn:focus-visible {
+    outline: 2px solid var(--fw-focus);
+    outline-offset: 2px;
+}
+
+.fw-access-rights .fw-ar-right-btn .edit-right {
+    font-size: var(--fw-font-size-sm);
+}
+
+.fw-access-rights .fw-ar-right-btn .fw-icon-access-right {
+    font-size: var(--fw-font-size-md);
+}
+
+/* ------------------------------------------------------------------
+ * Footer CTA (screen 16: green "Share link" pill)
+ * ------------------------------------------------------------------ */
+.fw-access-rights .fw-ar-footer {
+    display: flex;
+    flex: 0 0 auto;
+}
+
+.fw-access-rights .fw-ar-footer .fw-button,
+.fw-access-rights #create-share-token-btn {
+    align-self: flex-start;
+    height: 60px;
+    min-height: 60px;
+    padding: 0 28px;
+    font-size: var(--fw-font-size-lg);
+}
+
+/* ------------------------------------------------------------------
+ * Share-link mode
+ * ------------------------------------------------------------------ */
+.fw-access-rights .share-token-row {
+    border: 1px solid var(--fw-border-subtle);
+    border-radius: var(--fw-radius-md);
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    background: var(--fw-surface);
+}
+
+.fw-access-rights .share-token-meta {
+    margin-bottom: 8px;
     font-size: 0.9em;
 }
 
-#access-rights-dialog .share-token-url-row {
+.fw-access-rights .share-token-url-row {
     display: flex;
     align-items: center;
     gap: 6px;
 }
 
-#access-rights-dialog .share-token-url-input {
+.fw-access-rights .share-token-url-input {
     flex: 1;
-    font-size: 0.82em;
-    padding: 3px 6px;
-    border: 1px solid #cccccc;
-    border-radius: 3px;
-    background: #ffffff;
-    color: #444444;
+    min-width: 0;
+    height: 36px;
+    margin: 0;
+    padding: 3px 12px;
+    border: 1px solid var(--fw-border);
+    border-radius: var(--fw-radius-md);
+    background: var(--fw-surface);
+    color: var(--fw-text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-#access-rights-dialog .fw-ar-loading,
-#access-rights-dialog .fw-ar-error,
-#access-rights-dialog .fw-ar-no-tokens {
-    color: #888888;
-    font-style: italic;
+.fw-access-rights .fw-ar-loading,
+.fw-access-rights .fw-ar-error,
+.fw-access-rights .fw-ar-no-tokens {
     margin: 8px 0;
+    color: var(--fw-text-tertiary);
+    font-style: italic;
 }
 
-#access-rights-dialog .fw-ar-error {
-    color: #c0392b;
+.fw-access-rights .fw-ar-error {
+    color: var(--fw-danger-text);
 }
 
-/* Allow overflow in create share token dialog so focus outlines aren't clipped */
+/* ------------------------------------------------------------------
+ * Rights dropdown (screen 17): 311px white menu, 18px section headers,
+ * 50px rows with a leading icon; the selected row carries the pale
+ * brand-tint bar.
+ * ------------------------------------------------------------------ */
+.fw-content-menu:has(> .fw-ar-rights-menu) {
+    border-radius: 10px;
+}
+
+.fw-ar-rights-menu .fw-content-menu-list {
+    padding: 0;
+    cursor: pointer;
+}
+
+.fw-ar-rights-menu .fw-content-menu-item-header {
+    display: flex;
+    align-items: center;
+    height: 60px;
+    padding: 0 24px;
+    color: var(--fw-text-primary);
+    font-size: 18px;
+    font-weight: var(--fw-font-weight-normal);
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.fw-ar-rights-menu .fw-content-menu-item {
+    position: relative;
+    min-height: 50px;
+    height: 50px;
+    padding: 0 24px 0 58px;
+}
+
+.fw-ar-rights-menu .fw-content-menu-item.fw-selected {
+    background-color: var(--fw-brand-tint);
+    color: var(--fw-text-primary);
+    font-weight: var(--fw-font-weight-normal);
+}
+
+.fw-ar-rights-menu .fw-content-menu-item:hover:not(.fw-disabled) {
+    background-color: var(--fw-brand-tint-2);
+}
+
+.fw-ar-rights-menu .fw-content-menu-item-icon {
+    position: absolute;
+    top: 50%;
+    right: auto;
+    left: 22px;
+    width: 20px;
+    color: var(--fw-text-primary);
+    text-align: center;
+    transform: translateY(-50%);
+}
+
+/* ------------------------------------------------------------------
+ * Create-share-link sub-dialog: keep focus outlines visible although the
+ * dialog content clips overflow.
+ * ------------------------------------------------------------------ */
 #create-share-token-dialog.fw-dialog {
     overflow: visible;
 }
@@ -72,4 +368,14 @@
 #create-share-token-dialog .fw-button:active {
     outline: 5px solid var(--cs-6-background-focus);
     outline-offset: 2px;
+}
+
+/* Legacy book sharing dialog (which reuses the #access-rights-dialog id and
+   the two-table template) keeps its old layout rules. */
+#access-rights-dialog .fw-green-title {
+    margin-bottom: 25px;
+}
+
+#access-rights-dialog .edit-right {
+    cursor: pointer;
 }

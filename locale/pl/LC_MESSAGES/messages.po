@@ -79,6 +79,9 @@ msgstr "Zaakceptowanie lub odrzucenie zmiany w środkowym edytorze scalania lub 
 msgid "Access level"
 msgstr "Poziom dostępu"
 
+msgid "Access Rights"
+msgstr "Prawa dostępu"
+
 msgid "Access rights could not be saved"
 msgstr "Nie można zapisać praw dostępu"
 
@@ -358,9 +361,6 @@ msgstr "Kod"
 msgid "Code block"
 msgstr "Blok kodu"
 
-msgid "Collaborators"
-msgstr "Współpracownicy"
-
 msgid "Column style"
 msgstr "Styl kolumny"
 
@@ -408,9 +408,6 @@ msgstr "Skonfiguruj tabelę."
 
 msgid "Confirm"
 msgstr "Potwierdzać\""
-
-msgid "Contacts"
-msgstr "Kontakty"
 
 msgid "Continuous checking"
 msgstr "Ciągłe sprawdzanie"
@@ -1015,8 +1012,8 @@ msgstr "Nieprawidłowy adres e-mail!"
 msgid "Invalid Share Link"
 msgstr "Nieprawidłowy link do udostępniania"
 
-msgid "Invite"
-msgstr "Zapraszać"
+msgid "Invite helpers (from contacts)"
+msgstr ""
 
 msgid "Invite you received"
 msgstr "Zaproszenie, które otrzymałeś"
@@ -1167,12 +1164,6 @@ msgstr "Przenosi cyfry na górę strony, zamiast zakłócać przepływ tekstu. N
 
 msgid "Moves tables to the top of the page instead of interrupting the text flow. A custom document style can override this."
 msgstr "Przenosi tabele na górę strony, zamiast przerywać przepływ tekstu. Niestandardowy styl dokumentu może to zastąpić."
-
-msgid "My collaborators"
-msgstr "Moi współpracownicy"
-
-msgid "My contacts"
-msgstr "Moje kontakty"
 
 msgid "My sources"
 msgstr "Moje źródła"
@@ -1326,9 +1317,6 @@ msgstr "PDF/A-4 (archiwum)"
 
 msgid "PDF/UA (accessible, tagged)"
 msgstr "PDF/UA (dostępny, oznaczony)"
-
-msgid "People"
-msgstr "Ludzie"
 
 msgid "Place figures as page floats"
 msgstr "Umieszczaj figury w miarę przesuwania się strony"
@@ -1681,6 +1669,10 @@ msgstr "Nie można wygenerować pliku migawki."
 msgid "Snapshot saved."
 msgstr "Migawka zapisana."
 
+#: book/assets/js/modules/books/templates.js:555
+msgid "Sort"
+msgstr "Sortuj"
+
 msgid "Spanish"
 msgstr "Hiszpański"
 
@@ -1965,6 +1957,9 @@ msgstr "Zapakowane w cytat blokowy"
 
 msgid "Write"
 msgstr "Zapis"
+
+msgid "Write tracked"
+msgstr "Zapis śledzony"
 
 msgid "Write tracked only"
 msgstr "Zapis tylko śledzony"
