@@ -55,7 +55,7 @@
     border: 0 none;
     background-color: transparent;
     color: var(--fw-text-secondary);
-    font-size: 20px;
+    font-size: var(--fw-font-size-2xl);
     line-height: 1;
     cursor: pointer;
     transition:
@@ -87,7 +87,7 @@
     background-color: var(--fw-surface-inverse);
     color: #ffffff;
     font-family: var(--fw-font-sans);
-    font-size: 11px;
+    font-size: var(--fw-font-size-xs);
     font-weight: var(--fw-font-weight-light);
     line-height: 16px;
     border-radius: var(--fw-radius-control);
@@ -322,7 +322,7 @@
     height: 60px;
     padding: 0 24px;
     color: var(--fw-text-primary);
-    font-size: 18px;
+    font-size: var(--fw-font-size-2xl);
     font-weight: var(--fw-font-weight-normal);
     letter-spacing: normal;
     text-transform: none;

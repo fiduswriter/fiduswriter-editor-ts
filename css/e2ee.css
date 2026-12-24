@@ -29,7 +29,7 @@
     padding: 8px 36px 8px 10px;
     border: 1px solid var(--input-dialog-border-color, #e0e0e0);
     border-radius: 4px;
-    font-size: 14px;
+    font-size: var(--fw-font-size-base);
     box-sizing: border-box;
     background-color: var(--input-background-color, #f3f3f3);
     color: var(--main-text-color, #2c2723);
@@ -53,7 +53,7 @@
     cursor: pointer;
     padding: 4px 6px;
     color: var(--cs-light-text-secondary, #6e6e6e);
-    font-size: 14px;
+    font-size: var(--fw-font-size-base);
     transition: color 0.2s;
 }
 
@@ -199,7 +199,7 @@
     width: 20px;
     height: 20px;
     color: var(--e2ee-badge-icon-color);
-    font-size: 12px;
+    font-size: var(--fw-font-size-sm);
 }
 
 .e2ee-doc-indicator:hover {

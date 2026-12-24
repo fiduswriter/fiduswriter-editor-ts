@@ -33,7 +33,7 @@ table .fw-content-menu-btn {
 }
 
 .dot-menu-icon {
-    font-size: 18px;
+    font-size: var(--fw-font-size-2xl);
     color: var(--cs-white-text-secondary);
 }
 
