@@ -184,10 +184,7 @@ export class HeaderbarView {
         // The burger button opens the full-screen mobile menu.
         if (target.closest("#toggle-mobile-menu")) {
             event.preventDefault()
-            if (!this.mobileMenu) {
-                this.mobileMenu = new MobileMenu(this.editor)
-            }
-            this.mobileMenu.open()
+            this.toggleMobileMenu()
             return
         }
         // The "Select folder" button opens the folder picker.
@@ -427,6 +424,27 @@ export class HeaderbarView {
         })
     }
 
+    isMobileLayout(): boolean {
+        if (typeof window.matchMedia === "function") {
+            return window.matchMedia("(max-width: 500px)").matches
+        }
+        return window.innerWidth <= 500
+    }
+
+    toggleMobileMenu(): void {
+        if (!this.mobileMenu) {
+            this.mobileMenu = new MobileMenu(this.editor)
+        }
+        this.mobileMenu.toggle()
+    }
+
+    openMobileMenu(menuId: string | null = null): void {
+        if (!this.mobileMenu) {
+            this.mobileMenu = new MobileMenu(this.editor)
+        }
+        this.mobileMenu.open(menuId)
+    }
+
     onKeydown(event: KeyboardEvent): void {
         if (
             findTarget(event, "#document-path") ||
@@ -446,6 +464,25 @@ export class HeaderbarView {
         }
         if (event.shiftKey) {
             name = "Shift-" + name
+        }
+
+        if (this.isMobileLayout()) {
+            if (name === "Alt-m") {
+                event.preventDefault()
+                event.stopPropagation()
+                this.toggleMobileMenu()
+                return
+            }
+            const model = this.editor.menu.headerbarModel as HeaderbarModel
+            const topMenu = model.content.find(
+                item => item.type === "menu" && item.keys === name
+            )
+            if (topMenu) {
+                event.preventDefault()
+                event.stopPropagation()
+                this.openMobileMenu(topMenu.id || null)
+                return
+            }
         }
 
         if (this.openMenu) {
@@ -854,8 +891,9 @@ export class HeaderbarView {
                 <i class="fa-solid fa-angle-double-${collapsed ? "down" : "up"}"></i>
             </button>
             <button id="toggle-mobile-menu" type="button" class="toggle-mobile-menu"
-                aria-label="${gettext("Open/close menu")}"
-                title="${gettext("Open/close menu")}">
+                aria-label="${gettext("Open/close menu")} (Alt-m)"
+                aria-keyshortcuts="Alt+m"
+                title="${gettext("Open/close menu")} (Alt-m)">
                 <i class="fa-solid fa-bars" aria-hidden="true"></i>
             </button>
             ${closeTop}

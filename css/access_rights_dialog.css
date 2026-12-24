@@ -54,7 +54,7 @@
     padding: 0;
     border: 0 none;
     background-color: transparent;
-    color: rgb(58 58 58 / 50%);
+    color: var(--fw-text-secondary);
     font-size: 20px;
     line-height: 1;
     cursor: pointer;
@@ -220,7 +220,7 @@
 
 .fw-access-rights .fw-ar-right-btn:hover,
 .fw-access-rights .fw-ar-right-btn:focus-visible {
-    color: var(--fw-brand);
+    color: var(--fw-brand-text, #256f2f);
 }
 
 .fw-access-rights .fw-ar-right-btn:focus-visible {
@@ -294,7 +294,7 @@
 .fw-access-rights .fw-ar-error,
 .fw-access-rights .fw-ar-no-tokens {
     margin: 8px 0;
-    color: var(--fw-text-tertiary);
+    color: var(--fw-text-secondary);
     font-style: italic;
 }
 
@@ -366,7 +366,7 @@
 
 #create-share-token-dialog .fw-button:focus,
 #create-share-token-dialog .fw-button:active {
-    outline: 5px solid var(--cs-6-background-focus);
+    outline: 5px solid var(--fw-focus);
     outline-offset: 2px;
 }
 

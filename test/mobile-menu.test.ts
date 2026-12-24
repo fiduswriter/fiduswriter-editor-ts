@@ -113,3 +113,40 @@ describe("MobileMenu", () => {
         expect(actions).toEqual([])
     })
 })
+
+describe("MobileMenu keyboard and navigation", () => {
+    test("open(menuId) renders the chosen menu and Escape returns to level 1", () => {
+        const {editor} = makeEditor()
+        const menu = new MobileMenu(editor as never)
+        menu.open("file")
+
+        expect(menu.openMenuId).toBe("file")
+        expect(menu.drawer?.contentElement.innerHTML).toContain(
+            'data-menu-item-id="share"'
+        )
+
+        menu.drawer?.contentElement.dispatchEvent(
+            new KeyboardEvent("keydown", {key: "Escape", bubbles: true})
+        )
+        expect(menu.openMenuId).toBeNull()
+        expect(menu.drawer?.contentElement.innerHTML).toContain(
+            'data-menu-id="file"'
+        )
+        expect(menu.drawer?.isOpen()).toBe(true)
+
+        menu.toggle()
+        expect(menu.drawer?.isOpen()).toBe(false)
+    })
+
+    test("the back button returns to the top-level menu", () => {
+        const {editor} = makeEditor()
+        const menu = new MobileMenu(editor as never)
+        menu.open("file")
+        const back = menu.drawer?.backButton as HTMLElement
+        back.dispatchEvent(new MouseEvent("click", {bubbles: true}))
+        expect(menu.openMenuId).toBeNull()
+        expect(menu.drawer?.contentElement.innerHTML).toContain(
+            'data-menu-id="settings"'
+        )
+    })
+})

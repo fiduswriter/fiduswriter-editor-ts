@@ -61,10 +61,15 @@ export class MobileMenu {
         return menu ? this.title(menu) : gettext("Menu")
     }
 
-    /** Open the overlay. */
-    open(): void {
+    /** Open the overlay, optionally directly on one of the top-level menus. */
+    open(menuId: string | null = null): void {
+        if (menuId !== null) {
+            this.openMenuId = menuId
+        }
         if (this.drawer) {
+            this.render()
             this.drawer.open()
+            this.focusFirstItem()
             return
         }
         const drawer = new NavigationDrawer({
@@ -75,6 +80,7 @@ export class MobileMenu {
             modal: true,
             breakpoint: 500,
             closeOnBackdrop: false,
+            initialFocus: ".fw-mobile-menu-item",
             onOpenChange: state => {
                 if (!state.open) {
                     this.openMenuId = null
@@ -82,11 +88,23 @@ export class MobileMenu {
             }
         })
         this.drawer = drawer
-        drawer.contentElement.addEventListener("click", event =>
-            this.onClick(event)
+        drawer.element.addEventListener("click", event => this.onClick(event))
+        drawer.contentElement.addEventListener("keydown", event =>
+            this.onKeydown(event)
         )
-        drawer.open()
         this.render()
+        drawer.open()
+        this.focusFirstItem()
+    }
+
+    /** Toggle the overlay. */
+    toggle(): void {
+        const drawer = this.drawer
+        if (drawer && drawer.isOpen()) {
+            this.close()
+        } else {
+            this.open()
+        }
     }
 
     /** Close the overlay. */
@@ -94,6 +112,62 @@ export class MobileMenu {
         if (this.drawer) {
             this.drawer.close()
         }
+    }
+
+    private focusFirstItem(): void {
+        const drawer = this.drawer
+        if (!drawer) {
+            return
+        }
+        const first = drawer.contentElement.querySelector<HTMLElement>(
+            ".fw-mobile-menu-item:not(:disabled)"
+        )
+        first?.focus()
+    }
+
+    private onKeydown(event: KeyboardEvent): void {
+        if (event.key === "Escape" && this.openMenuId) {
+            event.preventDefault()
+            event.stopPropagation()
+            this.openMenuId = null
+            this.render()
+            this.focusFirstItem()
+            return
+        }
+        const drawer = this.drawer
+        if (!drawer) {
+            return
+        }
+        const items = Array.from(
+            drawer.contentElement.querySelectorAll<HTMLElement>(
+                ".fw-mobile-menu-item:not(:disabled)"
+            )
+        )
+        const currentIndex = items.indexOf(
+            document.activeElement as HTMLElement
+        )
+        if (currentIndex === -1) {
+            return
+        }
+        let nextIndex: number | undefined
+        switch (event.key) {
+            case "ArrowDown":
+                nextIndex = (currentIndex + 1) % items.length
+                break
+            case "ArrowUp":
+                nextIndex = (currentIndex - 1 + items.length) % items.length
+                break
+            case "Home":
+                nextIndex = 0
+                break
+            case "End":
+                nextIndex = items.length - 1
+                break
+            default:
+                return
+        }
+        event.preventDefault()
+        items[nextIndex]?.focus()
     }
 
     /** Render the current level. */
@@ -219,6 +293,7 @@ export class MobileMenu {
             event.preventDefault()
             this.openMenuId = submenu.dataset.menuId || null
             this.render()
+            this.focusFirstItem()
             return
         }
         const item = target.closest<HTMLElement>("[data-menu-item-id]")
@@ -227,6 +302,7 @@ export class MobileMenu {
             if (item.dataset.menuItemType === "menu") {
                 this.openMenuId = item.dataset.menuItemId || null
                 this.render()
+                this.focusFirstItem()
                 return
             }
             this.runItem(item.dataset.menuItemId || "")
@@ -239,6 +315,7 @@ export class MobileMenu {
             event.preventDefault()
             this.openMenuId = null
             this.render()
+            this.focusFirstItem()
         }
     }
 

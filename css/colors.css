@@ -11,7 +11,7 @@
     --editor-page-background-color: #ffffff;
     --editor-header-background-color: #e8e8e8;
     --editor-header-border-color: #dcdcdc;
-    --editor-header-path-color: #2e7d32;
+    --editor-header-path-color: #256f2f;
     --editor-header-title-color: #1c1c1c;
     --editor-header-pill-background-color: #f0f0f0;
     --editor-header-pill-background-hover-color: #e2e2e2;
@@ -79,21 +79,15 @@
     /* Strength meter */
     --e2ee-strength-very-weak-color: var(--error-border-color, #af3515);
     --e2ee-strength-weak-color: var(--cs-3-background-from, #d3421c);
-    --e2ee-strength-fair-color: var(
-        --warning-background-color,
-        rgb(221 208 63 / 80%)
-    );
-    --e2ee-strength-strong-color: var(--cs-6-background, #5a7e73);
-    --e2ee-strength-very-strong-color: var(--cs-5-background, #4c6860);
+    --e2ee-strength-fair-color: #8a6500;
+    --e2ee-strength-strong-color: var(--fw-brand-text, #256f2f);
+    --e2ee-strength-very-strong-color: var(--fw-brand-text-hover, #1b5e20);
 
     /* Badge / indicator */
-    --e2ee-badge-text-color: var(--cs-4-text, #4c6860);
-    --e2ee-badge-icon-color: var(--cs-6-background, #5a7e73);
-    --e2ee-badge-encrypted-background-color: var(
-        --cs-6-background-hover,
-        #96c6b8
-    );
-    --e2ee-badge-encrypted-text-color: var(--cs-6-background, #5a7e73);
+    --e2ee-badge-text-color: var(--fw-text-muted, #515151);
+    --e2ee-badge-icon-color: var(--fw-brand-text, #256f2f);
+    --e2ee-badge-encrypted-background-color: var(--fw-brand-tint, #edfaef);
+    --e2ee-badge-encrypted-text-color: var(--fw-brand-text, #256f2f);
 
     /* Warning (share link) */
     --e2ee-warning-background-color: var(--cs-light-background, #f9f9f9);
@@ -106,10 +100,10 @@
     --e2ee-info-text-color: var(--cs-2-background, #0d78be);
 
     /* Mode banner */
-    --e2ee-banner-background-color: var(--cs-6-background-hover, #96c6b8);
-    --e2ee-banner-border-color: var(--cs-6-border, #7d948e);
-    --e2ee-banner-text-color: var(--cs-6-background, #5a7e73);
-    --e2ee-banner-link-color: var(--cs-2-background, #0d78be);
+    --e2ee-banner-background-color: var(--fw-brand-tint, #edfaef);
+    --e2ee-banner-border-color: var(--fw-brand-text, #256f2f);
+    --e2ee-banner-text-color: var(--fw-brand-text, #256f2f);
+    --e2ee-banner-link-color: var(--fw-accent, #1b57ff);
 
     /* Encrypted placeholder */
     --e2ee-encrypted-title-color: var(--cs-light-text-secondary, #6e6e6e);

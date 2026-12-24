@@ -115,7 +115,7 @@
 }
 
 .e2ee-strength-label.fair {
-    color: var(--cs-3-background-from, #d3421c);
+    color: var(--e2ee-strength-fair-color, #8a6500);
 }
 
 .e2ee-strength-label.strong {

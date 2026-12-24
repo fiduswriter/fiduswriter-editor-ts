@@ -8,12 +8,34 @@ export class NavigationDrawer {
         this.contentElement = document.createElement("div")
         this.footerElement = document.createElement("div")
         this.closeButton = document.createElement("button")
+        this.closeButton.className = "fw-navigation-drawer-close"
         this.backButton = document.createElement("button")
+        this.backButton.className = "fw-navigation-drawer-back-button"
+        this.panelElement.append(this.closeButton, this.backButton)
+        this.element.append(this.panelElement, this.contentElement)
+        this._open = false
+        this.element.hidden = true
     }
 
-    open() {}
-    close() {}
-    destroy() {}
+    open() {
+        this._open = true
+        this.element.hidden = false
+        this.options.onOpenChange?.({open: true, modal: true})
+    }
+
+    close() {
+        this._open = false
+        this.element.hidden = true
+        this.options.onOpenChange?.({open: false, modal: false})
+    }
+
+    isOpen() {
+        return this._open
+    }
+
+    destroy() {
+        this.element.remove()
+    }
 }
 export class MediaCardGrid {
     constructor(options = {}) {

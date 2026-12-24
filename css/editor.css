@@ -272,13 +272,13 @@ body.fw-editor #toolbar {
     padding: 0 6px 0 0;
     border: 0;
     background-color: transparent;
-    color: var(--fw-brand);
+    color: var(--fw-brand-text, #256f2f);
     font-size: 15px;
     cursor: pointer;
 }
 
 .select-folder-button:hover {
-    color: var(--fw-brand-hover);
+    color: var(--fw-brand-text-hover, #1b5e20);
 }
 
 .select-folder-button:focus-visible {
@@ -355,7 +355,7 @@ body.fw-editor #toolbar {
 
 .folder-picker-row--document,
 .folder-picker-row--document:hover {
-    color: var(--fw-text-tertiary);
+    color: var(--fw-text-secondary);
     cursor: default;
     background-color: transparent;
 }
@@ -379,7 +379,7 @@ body.fw-editor #toolbar {
 
 .folder-picker-empty {
     padding: var(--fw-space-3) 14px;
-    color: var(--fw-text-tertiary);
+    color: var(--fw-text-secondary);
 }
 
 #document-path {
@@ -621,7 +621,7 @@ body.fw-editor #toolbar {
 .editor-toolbar div.info {
     /* max-width: 90px; */
     min-width: 62px;
-    color: var(--fw-text-inverse);
+    color: var(--fw-text-on-brand);
     background-color: var(--fw-brand);
     text-shadow: none;
     border-color: transparent;
@@ -642,7 +642,7 @@ body.fw-editor #toolbar {
 
 .editor-toolbar div.info:hover {
     background-color: var(--fw-brand-hover);
-    color: var(--fw-text-inverse);
+    color: var(--fw-text-on-brand);
 }
 
 .editor-toolbar div.multi-buttons {
@@ -1869,8 +1869,8 @@ html[hc="a5"] #toolbar {
     position: absolute;
     top: 8px;
     left: 8px;
-    background: #4a90e2;
-    color: white;
+    background: #1a5fb4;
+    color: var(--fw-text-inverse, #ffffff);
     padding: 3px 8px;
     border-radius: 3px;
     font-size: 10px;
