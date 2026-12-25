@@ -241,7 +241,11 @@ export class ModMarginboxes {
                     submenu?.classList.add("fw-open")
                     break
                 }
-                case findTarget(event, ".show-marginbox-options", el): {
+                case findTarget(
+                    event,
+                    ".show-marginbox-options, .fw-marginbox-filter-trigger",
+                    el
+                ): {
                     const target = el.target as HTMLElement | null | undefined
                     this.closeAllMenus()
                     if (
