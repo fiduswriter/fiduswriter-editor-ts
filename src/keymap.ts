@@ -10,7 +10,11 @@ import {
     toggleMark
 } from "prosemirror-commands"
 import {redo, undo} from "prosemirror-history"
-import {liftListItem, sinkListItem} from "prosemirror-schema-list"
+import {
+    liftListItem,
+    sinkListItem,
+    splitListItem
+} from "prosemirror-schema-list"
 import type {Node, NodeType, Schema} from "prosemirror-model"
 import {Plugin, TextSelection} from "prosemirror-state"
 import type {Command, EditorState, Transaction} from "prosemirror-state"
@@ -126,19 +130,28 @@ export const buildEditorKeymap = (schema: Schema) => {
         return true
     }
     const editorKeymap: Record<string, Command> = {
-        // Enter at the end of the title moves to the next field; everywhere
-        // else it splits the current paragraph exactly like the standard
-        // baseKeymap chain. Binding it explicitly (rather than relying on
-        // the fall-through to baseKeymap) keeps Enter reliable at the very
-        // end of the last block, where some browsers/handlers otherwise
-        // claim the key without splitting.
-        Enter: chainCommands(
-            moveCaretToNextField,
-            newlineInCode,
-            createParagraphNear,
-            liftEmptyBlock,
-            splitBlock
-        ),
+        // Enter at the end of the title moves to the next field; in a list
+        // item it splits the list item (or lifts an empty one out of the
+        // list); elsewhere it splits the current paragraph. Binding this
+        // explicitly before example-setup's keymap must include
+        // splitListItem, otherwise Enter in a list only creates a second
+        // paragraph inside the same item.
+        Enter: schema.nodes.list_item
+            ? chainCommands(
+                  moveCaretToNextField,
+                  newlineInCode,
+                  liftEmptyBlock,
+                  splitListItem(schema.nodes.list_item),
+                  createParagraphNear,
+                  splitBlock
+              )
+            : chainCommands(
+                  moveCaretToNextField,
+                  newlineInCode,
+                  createParagraphNear,
+                  liftEmptyBlock,
+                  splitBlock
+              ),
         Backspace: (state: EditorState, dispatch, view?: EditorView) =>
             backspace(
                 state,
