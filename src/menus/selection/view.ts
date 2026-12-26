@@ -206,8 +206,11 @@ export class SelectionMenuView {
             typeof menuItem.icon === "function"
                 ? menuItem.icon(this.editor)
                 : menuItem.icon
+        const styleClass = menuItem.class
+            ? menuItem.class(this.editor)
+            : "fw-light"
         return `
-        <button aria-label="${menuItem.title}" class="fw-button fw-light fw-large fw-square edit-button${menuItem.selected && menuItem.selected(this.editor) ? " fw-state-active" : ""}${menuItem.class ? ` ${menuItem.class(this.editor)}` : ""}${menuItem.disabled && menuItem.disabled(this.editor) ? " fw-disabled" : ""}" title="${menuItem.title}" >
+        <button aria-label="${menuItem.title}" class="fw-button ${styleClass} fw-large fw-square edit-button${menuItem.selected && menuItem.selected(this.editor) ? " fw-state-active" : ""}${menuItem.disabled && menuItem.disabled(this.editor) ? " fw-disabled" : ""}" title="${menuItem.title}" >
             <span class="ui-button-text">
                 <i class="fa-solid fa-${icon}"></i>
             </span>

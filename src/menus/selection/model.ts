@@ -43,6 +43,7 @@ interface MenuItem {
     type: string
     title: string
     icon?: string
+    class?: (editor: Editor) => string
     order: number
     action: (editor: Editor) => boolean | void
     hidden?: (editor: Editor) => boolean
@@ -56,6 +57,7 @@ export const selectionMenuModel = (): {content: MenuItem[]} => ({
             type: "button",
             title: gettext("Comment"),
             icon: "comment",
+            class: () => "fw-green",
             action: (editor: Editor) => {
                 ;(
                     editor.mod.comments as {
@@ -85,6 +87,7 @@ export const selectionMenuModel = (): {content: MenuItem[]} => ({
             type: "button",
             title: gettext("Anchor"),
             icon: "anchor",
+            class: () => "fw-green",
             action: (editor: Editor) => {
                 const mark = editor.currentView.state.schema.marks["anchor"]
                 const command = toggleMark(mark, {id: randomAnchorId()})
