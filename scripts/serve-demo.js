@@ -99,10 +99,20 @@ async function buildDemo() {
         ),
         join(cssDir, "prosemirror.css")
     )
-    await fs.copyFile(
-        join(ROOT, "node_modules", "cropperjs", "dist", "cropper.min.css"),
-        join(cssDir, "cropper.min.css")
+    const cropperCssSrc = join(
+        ROOT,
+        "node_modules",
+        "cropperjs",
+        "dist",
+        "cropper.min.css"
     )
+    if (existsSync(cropperCssSrc)) {
+        await fs.copyFile(cropperCssSrc, join(cssDir, "cropper.min.css"))
+    } else {
+        // cropperjs v2+ renders its UI in shadow DOM and ships no stylesheet;
+        // the demo pages still link ../css/cropper.min.css.
+        await fs.writeFile(join(cssDir, "cropper.min.css"), "")
+    }
     await copyCssFiles(join(ROOT, "css"), cssDir)
     await fs.copyFile(
         join(

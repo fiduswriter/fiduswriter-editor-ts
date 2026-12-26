@@ -101,7 +101,12 @@ await build({
         "node:path",
         "node:url",
         "node:module",
-        "node:zlib"
+        "node:zlib",
+        // Optional Node-only SVG rasterizer (pulled in via dynamic import
+        // guarded by `typeof document === "undefined"` in
+        // @fiduswriter/document). Keeping it external avoids bundling its
+        // native .node binary into the browser bundle.
+        "@resvg/resvg-js"
     ]
 })
 
@@ -138,7 +143,8 @@ if (existsSync(bibliographyWorker)) {
         },
         alias: {
             events: eventsPath
-        }
+        },
+        external: ["@resvg/resvg-js"]
     })
 } else {
     console.warn(

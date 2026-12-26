@@ -621,6 +621,7 @@ export interface Editor {
     scrollPosIntoView(pos: number, view: EditorView): void
     scrollBibliographyIntoView(_target?: string): void
     scrollIdIntoView(id: string): void
+    scrollByDelta(delta: number, startEl?: HTMLElement | null): void
 }
 
 /** State plugin context object passed to most plugin constructors. */

@@ -235,6 +235,15 @@ rule keyed to it).
   a platform's long-lived static cache after an upgrade. `ensureResetCSS`
   uses the same resolver and also matches host links that differ only by a
   `?v=` query.
+- In full-page mode `.fw-editor` is `<body class="fw-editor fw-scrollable">`
+  with `height: 100vh` and `overflow-y: auto`, so `document.body` — not
+  `window` — is the document's scroll container. Use
+  `editor.scrollPosIntoView` / `editor.scrollIdIntoView` /
+  `editor.scrollByDelta` (which resolve the scroll container via
+  `editor.getScrollContainer`) instead of `window.scrollBy()` when scrolling
+  editor content. When focusing links inside the sticky/fixed navigator, pass
+  `{preventScroll: true}` so focus does not scroll the document back and
+  cancel an in-flight scroll.
 - Direct (non-WebSocket) saving is handled by `src/no_collab_save/`. It keeps
   `_savedBaseDoc` (last server-confirmed document) plus the collab plugin's
   unconfirmed queue as the local diff, and merges third-party changes on 409

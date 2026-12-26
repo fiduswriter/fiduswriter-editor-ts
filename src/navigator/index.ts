@@ -66,14 +66,18 @@ export class ModNavigator {
                             "#navigator-list .active-heading a"
                         )
                         if (activeHeading) {
-                            ;(activeHeading as HTMLElement).focus()
+                            ;(activeHeading as HTMLElement).focus({
+                                preventScroll: true
+                            })
                         } else {
                             const firstFocusable =
                                 this.navigatorEl?.querySelector(
                                     "#navigator-list [href]"
                                 )
                             if (firstFocusable) {
-                                ;(firstFocusable as HTMLElement).focus()
+                                ;(firstFocusable as HTMLElement).focus({
+                                    preventScroll: true
+                                })
                             }
                         }
                     }
@@ -99,8 +103,14 @@ export class ModNavigator {
                         )
                     }
 
-                    // Keep focus on the navigation menu item
-                    ;(el.target as HTMLElement).focus()
+                    // Keep focus on the navigation menu item without
+                    // scrolling: a plain .focus() on a link inside the
+                    // sticky/fixed navigator would scroll the document back
+                    // to the link's layout position and cancel the smooth
+                    // scroll to the heading above.
+                    ;(el.target as HTMLElement).focus({
+                        preventScroll: true
+                    })
                     break
                 }
                 case findTarget(event, "#navigator-filter-icon", el): {
@@ -191,13 +201,17 @@ export class ModNavigator {
                         "#navigator-list .active-heading a"
                     )
                     if (activeHeading) {
-                        ;(activeHeading as HTMLElement).focus()
+                        ;(activeHeading as HTMLElement).focus({
+                            preventScroll: true
+                        })
                     } else {
                         const firstFocusable = this.navigatorEl?.querySelector(
                             "#navigator-list [href]"
                         )
                         if (firstFocusable) {
-                            ;(firstFocusable as HTMLElement).focus()
+                            ;(firstFocusable as HTMLElement).focus({
+                                preventScroll: true
+                            })
                         }
                     }
                 }
@@ -374,9 +388,18 @@ export class ModNavigator {
 
     scrollToActiveHeading(): void {
         const listEl = document.getElementById("navigator-list")
-        const activeHeading = listEl?.querySelector(".active-heading")
-        if (activeHeading) {
-            activeHeading.scrollIntoView()
+        const activeHeading = listEl?.querySelector(
+            ".active-heading"
+        ) as HTMLElement | null
+        if (listEl && activeHeading) {
+            // Scroll only the navigator list itself — never the document.
+            const listRect = listEl.getBoundingClientRect()
+            const itemRect = activeHeading.getBoundingClientRect()
+            if (itemRect.top < listRect.top) {
+                listEl.scrollTop -= listRect.top - itemRect.top
+            } else if (itemRect.bottom > listRect.bottom) {
+                listEl.scrollTop += itemRect.bottom - listRect.bottom
+            }
         }
     }
 

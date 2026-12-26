@@ -32,8 +32,8 @@ import {buildKeymap} from "prosemirror-example-setup"
 import {gapCursor} from "prosemirror-gapcursor"
 import {history} from "prosemirror-history"
 import {keymap} from "prosemirror-keymap"
-import type {Schema} from "prosemirror-model"
-import {EditorState, TextSelection} from "prosemirror-state"
+import type {Node as ProseMirrorNode, Schema} from "prosemirror-model"
+import {EditorState, Selection} from "prosemirror-state"
 import {EditorView} from "prosemirror-view"
 
 import {ModCitations} from "./citations/index.js"
@@ -1431,54 +1431,119 @@ export class Editor {
         }
     }
 
-    // Use PMs scrollIntoView function and adjust for top menu
+    /**
+     * Find the element (or window) that actually scrolls the editor content.
+     * In full-page mode `body.fw-editor` gets `height: 100vh` and
+     * `overflow-y: auto` (via `fw-scrollable`), so `document.body` — not
+     * `window` — is the scroll container. Embedded hosts may scroll an inner
+     * editor element or an outer host container instead.
+     */
+    getScrollContainer(startEl?: HTMLElement | null): HTMLElement | Window {
+        const start = startEl || (this.view?.dom as HTMLElement) || this.dom
+        for (let el: HTMLElement | null = start; el; el = el.parentElement) {
+            if (el === document.documentElement) {
+                break
+            }
+            const style = window.getComputedStyle(el)
+            if (
+                style.overflowY !== "visible" &&
+                style.overflowY !== "clip" &&
+                el.clientHeight > 0 &&
+                el.scrollHeight > el.clientHeight
+            ) {
+                return el
+            }
+        }
+        return window
+    }
+
+    /**
+     * Scroll a container (element or window) vertically by `top` pixels.
+     */
+    private scrollContainerBy(
+        scroller: HTMLElement | Window,
+        top: number
+    ): void {
+        if (!top || !isFinite(top) || Math.abs(top) < 1) {
+            return
+        }
+        scroller.scrollBy({
+            left: 0,
+            top,
+            behavior: "smooth"
+        } as ScrollToOptions)
+    }
+
+    /**
+     * Scroll the active scroll container vertically by `delta` pixels.
+     */
+    scrollByDelta(delta: number, startEl?: HTMLElement | null): void {
+        this.scrollContainerBy(this.getScrollContainer(startEl), delta)
+    }
+
+    /**
+     * Scroll an element into view just below the fixed editor header.
+     */
+    private scrollElementBelowHeader(el: HTMLElement): void {
+        const scroller = this.getScrollContainer(el)
+        const header = this.dom.querySelector("header") as HTMLElement | null
+        const headerBottom = header ? header.getBoundingClientRect().bottom : 0
+        const scrollerTop =
+            scroller === window
+                ? 0
+                : (scroller as HTMLElement).getBoundingClientRect().top
+        const topOffset = Math.max(headerBottom, scrollerTop) + 10
+        this.scrollContainerBy(
+            scroller,
+            el.getBoundingClientRect().top - topOffset
+        )
+    }
+
     scrollIdIntoView(id: string): void {
+        if (!id) {
+            return
+        }
         let foundPos: number | false = false
         let view: EditorView
 
-        this.view.state.doc.descendants((node, pos) => {
-            if (foundPos !== false) {
-                return
-            } else if (
-                ((node.type as any).groups.includes("heading") ||
-                    node.type.name === "figure") &&
-                node.attrs.id === id
-            ) {
-                foundPos = node.type.name === "figure" ? pos : pos + 1
-                view = this.view
-            } else {
-                const anchorMark = node.marks.find(
-                    mark => mark.type.name === "anchor"
-                )
-                if (anchorMark?.attrs.id === id) {
-                    foundPos = pos + 1
-                    view = this.view
-                }
-            }
-        })
-
-        if (foundPos === false) {
-            const fnView = this.mod.footnotes.fnEditor.view as EditorView
-            fnView.state.doc.descendants((node, pos) => {
+        const searchDoc = (
+            doc: ProseMirrorNode,
+            editorView: EditorView
+        ): void => {
+            doc.descendants((node, pos) => {
                 if (foundPos !== false) {
-                    return
+                    return false
                 } else if (
-                    ((node.type as any).groups.includes("heading") ||
-                        node.type.name === "figure") &&
-                    node.attrs.id === id
+                    node.attrs?.id === id &&
+                    ((node.type as any).groups?.includes("heading") ||
+                        [
+                            "title",
+                            "figure",
+                            "table",
+                            "code_block",
+                            "bullet_list",
+                            "ordered_list"
+                        ].includes(node.type.name))
                 ) {
-                    foundPos = node.type.name === "figure" ? pos : pos + 1
-                    view = fnView
+                    foundPos = node.isTextblock ? pos + 1 : pos
+                    view = editorView
                 } else {
                     const anchorMark = node.marks.find(
                         mark => mark.type.name === "anchor"
                     )
                     if (anchorMark?.attrs.id === id) {
                         foundPos = pos + 1
-                        view = fnView
+                        view = editorView
                     }
                 }
+                return undefined
             })
+        }
+
+        searchDoc(this.view.state.doc, this.view)
+        if (foundPos === false && this.mod.footnotes?.fnEditor?.view) {
+            const fnView = this.mod.footnotes.fnEditor.view as EditorView
+            searchDoc(fnView.state.doc, fnView)
         }
         if (foundPos !== false) {
             this.scrollPosIntoView(foundPos, view!)
@@ -1486,34 +1551,40 @@ export class Editor {
     }
 
     scrollPosIntoView(pos: number, view: EditorView): void {
-        const topMenuHeight =
-            (this.dom.querySelector("header") as HTMLElement).offsetHeight + 10
         const $pos = view.state.doc.resolve(pos)
-        view.dispatch(view.state.tr.setSelection(new TextSelection($pos, $pos)))
+        view.dispatch(view.state.tr.setSelection(Selection.near($pos, 1)))
         view.focus()
-        const distanceFromTop = view.coordsAtPos(pos).top - topMenuHeight
-        window.scrollBy({
-            left: 0,
-            top: distanceFromTop,
-            behavior: "smooth"
-        } as ScrollToOptions)
-        return
+        const scroller = this.getScrollContainer(view.dom as HTMLElement)
+        const header = this.dom.querySelector("header") as HTMLElement | null
+        const headerBottom = header ? header.getBoundingClientRect().bottom : 0
+        const scrollerTop =
+            scroller === window
+                ? 0
+                : (scroller as HTMLElement).getBoundingClientRect().top
+        const topMenuHeight = Math.max(headerBottom, scrollerTop) + 10
+        let targetTop = view.coordsAtPos(pos).top
+        const domNode = view.domAtPos(pos).node
+        const domEl = (
+            domNode.nodeType === 1 ? domNode : domNode.parentElement
+        ) as HTMLElement | null
+        if (domEl) {
+            const rect = domEl.getBoundingClientRect()
+            if (rect.height > 0 || rect.top !== 0) {
+                targetTop = rect.top
+            }
+        }
+        const distanceFromTop = targetTop - topMenuHeight
+        this.scrollContainerBy(scroller, distanceFromTop)
     }
 
     scrollBibliographyIntoView(): void {
-        const topMenuHeight =
-            (this.dom.querySelector("header") as HTMLElement).offsetHeight + 10
         const bibliographyHeaderEl = document.querySelector(
             "h1.doc-bibliography-header"
-        ) as HTMLElement
-        const distanceFromTop =
-            bibliographyHeaderEl.getBoundingClientRect().top - topMenuHeight
-        window.scrollBy({
-            left: 0,
-            top: distanceFromTop,
-            behavior: "smooth"
-        } as ScrollToOptions)
-        return
+        ) as HTMLElement | null
+        if (!bibliographyHeaderEl) {
+            return
+        }
+        this.scrollElementBelowHeader(bibliographyHeaderEl)
     }
 }
 

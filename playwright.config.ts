@@ -26,7 +26,20 @@ export default defineConfig({
     projects: [
         {
             name: "chromium",
-            use: {browserName: "chromium"}
+            use: {
+                browserName: "chromium",
+                // Optional override for environments with a preinstalled
+                // Chrome/Chromium binary instead of Playwright's download.
+                ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+                    ? {
+                          launchOptions: {
+                              executablePath:
+                                  process.env
+                                      .PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+                          }
+                      }
+                    : {})
+            }
         }
     ]
 })

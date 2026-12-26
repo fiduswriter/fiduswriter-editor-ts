@@ -841,11 +841,10 @@ export class ModMarginboxes {
                         ) {
                             const scrollTop =
                                 refDistanceFromTop - (topMenuHeight + 90)
-                            window.scrollBy({
-                                left: 0,
-                                top: scrollTop,
-                                behavior: "smooth"
-                            } as unknown as ScrollToOptions)
+                            this.editor.scrollByDelta(
+                                scrollTop,
+                                this.editor.view.dom as HTMLElement
+                            )
                         }
                     }
                 }
@@ -1166,11 +1165,10 @@ export class ModMarginboxes {
             rect = commentDOM.getBoundingClientRect()
         if (rect.top < topMenuHeight || rect.bottom > window.innerHeight - 30) {
             const scrollTop = rect.top - (topMenuHeight + 90)
-            window.scrollBy({
-                left: 0,
-                top: scrollTop,
-                behavior: "smooth"
-            })
+            this.editor.scrollByDelta(
+                scrollTop,
+                (this.editor.view?.dom as HTMLElement) || null
+            )
         }
     }
 
