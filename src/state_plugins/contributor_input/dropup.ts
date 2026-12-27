@@ -6,17 +6,13 @@ import {escapeText, noSpaceTmp} from "fwtoolkit"
 
 import {ContributorDialog} from "../../dialogs/index.js"
 
-interface EditorViewWithEditor extends EditorView {
-    editor: {
-        mod: {
-            documentTemplate?: {
-                currentTemplate?: {
-                    id_types?: string[]
-                }
-            }
-        }
-    }
-}
+/**
+ * Get contributor ID types from document attributes (same source as
+ * @fiduswriter/document's AddButton). EditorView does not carry `.editor`,
+ * and ModDocumentTemplate has no `currentTemplate`.
+ */
+export const getContributorIdTypes = (view: EditorView): string[] =>
+    (view.state?.doc?.attrs?.id_types as string[] | undefined) || []
 
 interface MenuOption {
     text: string
@@ -31,7 +27,7 @@ interface MenuOption {
  */
 class ContributorDropUp {
     selection: NodeSelection
-    view: EditorViewWithEditor
+    view: EditorView
     parentNode: ProseMirrorNode
     focusedIndex: number
     menuOptions: MenuOption[]
@@ -45,7 +41,7 @@ class ContributorDropUp {
      */
     constructor(
         selection: NodeSelection,
-        view: EditorViewWithEditor,
+        view: EditorView,
         menuOptions: MenuOption[] | null = null
     ) {
         this.selection = selection
@@ -297,9 +293,7 @@ class ContributorDropUp {
         // Set flag to prevent blur handler from closing drop-up or deselecting contributor
         this.openingDialog = true
         // Open the dialog - it will take focus from drop-up
-        const idTypes =
-            this.view.editor.mod.documentTemplate?.currentTemplate?.id_types ||
-            []
+        const idTypes = getContributorIdTypes(this.view)
         const dialog = new ContributorDialog(
             this.parentNode,
             this.view,
@@ -341,10 +335,6 @@ export const createDropUp = (
     view: EditorView,
     menuOptions: MenuOption[] | null = null
 ): HTMLElement => {
-    const dropUp = new ContributorDropUp(
-        selection,
-        view as EditorViewWithEditor,
-        menuOptions
-    )
+    const dropUp = new ContributorDropUp(selection, view, menuOptions)
     return dropUp.getDOM()
 }

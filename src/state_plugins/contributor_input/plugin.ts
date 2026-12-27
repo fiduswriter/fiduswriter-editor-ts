@@ -13,7 +13,7 @@ import {nextSelection} from "@fiduswriter/document/state_plugins/contributor_inp
 import type {Editor} from "../../types.js"
 import {ContributorDialog} from "../../dialogs/index.js"
 import {ContributorsPartView} from "./node_view.js"
-import {createDropUp} from "./dropup.js"
+import {createDropUp, getContributorIdTypes} from "./dropup.js"
 
 const key = new PluginKey("contributorInput")
 
@@ -24,10 +24,6 @@ interface ContributorInputPluginOptions {
 interface ContributorInputState {
     contributorsPartPositions: Array<{start: number; end: number}>
     decos: DecorationSet
-}
-
-interface EditorViewWithEditor extends EditorView {
-    editor: any
 }
 
 /**
@@ -104,10 +100,7 @@ export const contributorInputPlugin = (
                     ) {
                         const dropUpDeco = Decoration.widget(
                             state.selection.from,
-                            createDropUp(
-                                state.selection,
-                                options.editor.view as EditorViewWithEditor
-                            ),
+                            createDropUp(state.selection, options.editor.view),
                             {
                                 side: -1,
                                 stopEvent: event => {
@@ -228,9 +221,8 @@ export const contributorInputPlugin = (
 
                 // Space key on a selected contributor opens the dialog (when drop-up not focused)
                 if (event.key === " " && isContributorSelected) {
-                    const idTypes =
-                        (view as EditorViewWithEditor).editor.mod
-                            .documentTemplate?.currentTemplate?.id_types || []
+                    event.preventDefault()
+                    const idTypes = getContributorIdTypes(view)
                     const selection = view.state.selection as NodeSelection
                     const dialog = new ContributorDialog(
                         selection.$anchor.parent,
