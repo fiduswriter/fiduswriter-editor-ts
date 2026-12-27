@@ -459,7 +459,7 @@ const blockChangeTemplate = (
 ) =>
     `<div class="format-change-info"><b>${gettext("Was")}:</b> ${BLOCK_NAMES[before.type]}${before.type === "ordered_list" && node.type.name === "ordered_list" ? `, ${gettext("start")}: ${before.attrs?.order}` : ""}</div>`
 
-const trackTemplate = ({
+export const trackTemplate = ({
     type,
     data,
     node,
@@ -488,7 +488,14 @@ const trackTemplate = ({
                       contact =>
                           contact.id === data.user && contact.type === "user"
                   ),
-        nodeActionType = `${type}_${node.type.name}`
+        // Keyword chips are `tag` nodes, but the actions vocabulary (and its
+        // translations) names them "keyword".
+        actionNodeName = node.type.name === "tag" ? "keyword" : node.type.name,
+        nodeActionType = `${type}_${actionNodeName}`,
+        actionAttrs =
+            node.type.name === "tag"
+                ? Object.assign({}, node.attrs, {keyword: node.attrs.tag})
+                : node.attrs
 
     return `
         <div class="margin-box track ${active ? "fw-active" : "inactive"}" data-type="${type}">
@@ -499,7 +506,7 @@ const trackTemplate = ({
                     <p class="comment-date">${node.type.name === "text" ? `${gettext("ca.")} ` : ""}${localizeDate(data.date * 60000, "minutes")}</p>
                 </div>
                 <div class="track-title">
-                    ${interpolate(ACTIONS[nodeActionType] ? ACTIONS[nodeActionType] : ACTIONS[type], node.attrs as unknown as (string | number)[], true)}
+                    ${interpolate(ACTIONS[nodeActionType] ? ACTIONS[nodeActionType] : ACTIONS[type], actionAttrs as unknown as (string | number)[], true)}
                 </div>
                 ${type === "format_change" ? formatChangeTemplate({before: data.before as string[], after: data.after || []}) : type === "block_change" ? blockChangeTemplate({before: data.before as {type: string; attrs?: {order?: number}}}, node) : ""}
             </div>

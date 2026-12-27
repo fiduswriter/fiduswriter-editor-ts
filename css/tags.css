@@ -36,3 +36,15 @@
     background: var(--fw-brand-tint);
     border: none;
 }
+
+/* Tracked insertions/deletions of keywords: the track marks render as
+   wrapper spans around the tag chips (the tag node itself can carry marks),
+   so style the chip inside the mark wrapper. */
+.tags-inner span.insertion > .tag {
+    border: 2px dashed var(--editor-track-fallback-color);
+}
+
+.tags-inner span.deletion > .tag {
+    text-decoration: line-through 2px var(--editor-track-fallback-color);
+    opacity: 0.6;
+}

@@ -80,8 +80,14 @@ export const shortFileTitle = s => s
 export const gettext = s => s
 export const staticUrl = path => path
 export const interpolate = (fmt, args) => {
+    // Support both positional %s and named %(key)s placeholders, matching
+    // the real fwtoolkit interpolate implementation.
     let index = 0
-    return fmt.replace(/%s/g, () => {
+    return fmt.replace(/%\((\w+)\)s|%s/g, (match, key) => {
+        if (key !== undefined) {
+            const named = args[key]
+            return named !== undefined ? String(named) : match
+        }
         const value = args[index++]
         return value !== undefined ? String(value) : ""
     })

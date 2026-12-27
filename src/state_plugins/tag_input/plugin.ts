@@ -27,6 +27,34 @@ let tagInputJustBlurred = false
 // Export function to check if we should prevent tag input focus
 export const shouldPreventTagInputFocus = () => tagInputJustBlurred
 
+// Select the tag node at the mouse click position as a NodeSelection.
+// ProseMirror's default click handling can leave a plain caret inside the
+// tags_part here, from which Delete/Backspace would remove the wrong node.
+const selectTagAtClick = (view: EditorView, event: MouseEvent): void => {
+    try {
+        const clickPos = view.posAtCoords({
+            left: event.clientX,
+            top: event.clientY
+        })
+        if (!clickPos) {
+            return
+        }
+        const candidates = [clickPos.pos, clickPos.pos - 1]
+        for (const pos of candidates) {
+            const node = view.state.doc.nodeAt(pos)
+            if (node && node.type.name === "tag") {
+                const tr = view.state.tr.setSelection(
+                    NodeSelection.create(view.state.doc, pos)
+                )
+                view.dispatch(tr)
+                return
+            }
+        }
+    } catch {
+        // Silently ignore selection errors
+    }
+}
+
 interface TagInputState {
     tagsPartPositions: Array<{start: number; end: number}>
 }
@@ -149,50 +177,8 @@ export const tagInputPlugin = (options: {editor: Editor}) =>
                                 // Blur the tag input
                                 tagInputView.dom.blur()
 
-                                // Find the position of the clicked tag and select it
-                                const clickPos = view.posAtCoords({
-                                    left: event.clientX,
-                                    top: event.clientY
-                                })
-                                if (clickPos) {
-                                    // Try to create a NodeSelection on the tag
-                                    try {
-                                        const node = view.state.doc.nodeAt(
-                                            clickPos.pos
-                                        )
-                                        if (node && node.type.name === "tag") {
-                                            const tr =
-                                                view.state.tr.setSelection(
-                                                    NodeSelection.create(
-                                                        view.state.doc,
-                                                        clickPos.pos
-                                                    )
-                                                )
-                                            view.dispatch(tr)
-                                        } else {
-                                            // If not directly on a tag, try the position before
-                                            const nodeBefore =
-                                                view.state.doc.nodeAt(
-                                                    clickPos.pos - 1
-                                                )
-                                            if (
-                                                nodeBefore &&
-                                                nodeBefore.type.name === "tag"
-                                            ) {
-                                                const tr =
-                                                    view.state.tr.setSelection(
-                                                        NodeSelection.create(
-                                                            view.state.doc,
-                                                            clickPos.pos - 1
-                                                        )
-                                                    )
-                                                view.dispatch(tr)
-                                            }
-                                        }
-                                    } catch {
-                                        // Silently ignore selection errors
-                                    }
-                                }
+                                // Select the clicked tag node
+                                selectTagAtClick(view, event)
 
                                 view.focus()
 
@@ -202,10 +188,67 @@ export const tagInputPlugin = (options: {editor: Editor}) =>
                                 }, 150)
                             }
                         }
+                    } else if (clickedOnTag && !clickedInsideTagInput) {
+                        // Clicking a tag chip without a focused tag input:
+                        // select the clicked tag node directly, so that
+                        // Delete/Backspace act on the clicked tag.
+                        selectTagAtClick(view, event)
                     }
 
                     return false
                 }
+            },
+            handleKeyDown(view, event) {
+                if (event.key !== "Delete" && event.key !== "Backspace") {
+                    return false
+                }
+                const pluginState = key.getState(view.state) as
+                    TagInputState | undefined
+                if (!pluginState) {
+                    return false
+                }
+                const sel = view.state.selection
+                let from: number | undefined
+                let to: number | undefined
+                if (
+                    sel instanceof NodeSelection &&
+                    sel.node.type.name === "tag"
+                ) {
+                    from = sel.from
+                    to = sel.to
+                } else {
+                    const range = pluginState.tagsPartPositions.find(
+                        r => sel.from > r.start && sel.from < r.end
+                    )
+                    if (!range) {
+                        return false
+                    }
+                    const $pos = view.state.doc.resolve(sel.from)
+                    const target =
+                        event.key === "Delete"
+                            ? $pos.nodeAfter
+                            : $pos.nodeBefore
+                    if (!target || target.type.name !== "tag") {
+                        return false
+                    }
+                    from =
+                        event.key === "Delete"
+                            ? sel.from
+                            : sel.from - target.nodeSize
+                    to = from + target.nodeSize
+                }
+                // Dispatching the deletion through the main view lets
+                // amendTransaction convert it into a tracked deletion when
+                // track changes is enabled.
+                const tr = view.state.tr.delete(from, to)
+                tr.setMeta(
+                    "inputType",
+                    event.key === "Delete"
+                        ? "deleteContentForward"
+                        : "deleteContentBackward"
+                )
+                view.dispatch(tr)
+                return true
             }
         },
         appendTransaction: (trs, oldState, newState) => {
@@ -264,29 +307,38 @@ export const tagInputPlugin = (options: {editor: Editor}) =>
                     }
                 }
 
-                const selectedNodePos =
-                    oldSelectionPos < selectionPos
-                        ? selectionPos
-                        : selectionPos - 1
-
-                if (selectedNodePos === tagsPartRange.start) {
-                    // selection is at start of tags node. Find previous possible selection location.
-                    const newSelection = nextSelection(
-                        newState,
-                        selectedNodePos,
-                        -1
-                    )
-                    if (!newSelection) {
-                        // Cannot find a location. Give up.
-                        return
-                    }
-                    return newState.tr.setSelection(newSelection)
-                } else {
-                    // Select an entire tag node
+                // The caret is inside the tags_part content. Select the tag
+                // adjacent to the caret: prefer the tag after it, fall back to
+                // the one before it.
+                const $pos = newState.doc.resolve(selectionPos)
+                const nodeAfter = $pos.nodeAfter
+                const nodeBefore = $pos.nodeBefore
+                let tagPos: number | undefined
+                if (nodeAfter?.type.name === "tag") {
+                    tagPos = selectionPos
+                } else if (nodeBefore?.type.name === "tag") {
+                    tagPos = selectionPos - nodeBefore.nodeSize
+                }
+                if (tagPos !== undefined) {
                     return newState.tr.setSelection(
-                        NodeSelection.create(newState.doc, selectedNodePos)
+                        NodeSelection.create(newState.doc, tagPos)
                     )
                 }
+
+                // No adjacent tag (e.g. an empty part): move the caret out
+                // of the part in the direction the caret came from.
+                const newSelection = nextSelection(
+                    newState,
+                    oldSelectionPos < selectionPos
+                        ? tagsPartRange.end
+                        : tagsPartRange.start,
+                    oldSelectionPos < selectionPos ? 1 : -1
+                )
+                if (!newSelection) {
+                    // Cannot find a location. Give up.
+                    return
+                }
+                return newState.tr.setSelection(newSelection)
             }
 
             return null

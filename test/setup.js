@@ -40,7 +40,15 @@ globalThis.requestAnimationFrame = cb => setTimeout(cb, 0)
 globalThis.cancelAnimationFrame = id => clearTimeout(id)
 globalThis.gettext = msgid => msgid
 globalThis.staticUrl = path => path
-globalThis.interpolate = (fmt, args) => {
+globalThis.interpolate = (fmt, args, named = false) => {
+    // The host page's interpolate (Django jsi18n) supports both positional
+    // %s and, with `named`, %(key)s placeholders. Mirror that here.
+    if (named) {
+        return fmt.replace(/%\((\w+)\)s/g, (match, key) => {
+            const value = args[key]
+            return value !== undefined ? String(value) : match
+        })
+    }
     let index = 0
     return fmt.replace(/%s/g, () => {
         const value = args[index++]
