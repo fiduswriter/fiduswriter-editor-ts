@@ -174,6 +174,18 @@ placement, so rendering both stacks _two foxes_ in the corner of the header.
 `test/headerbar-logo.test.ts` pins both halves (the emitted class and the CSS
 rule keyed to it).
 
+Collapsing the header (`#toggle-header-menu`, `headerbarModel.open === false`,
+`.header-closed` on `.fw-editor`) hides `#document-logo`, `#document-path-row`
+and `#document-heading` (all carry `.fw-hide`, with an id-keyed `display: none`
+rule in `editor.css`) and leaves an 80px grey bar holding only the centred
+`#header-navigation` pill row plus the toggle/close/collaborator icons (design
+5 board 48; menu pills must still open while collapsed, board 58). `#headerbar`
+is `position: relative` so `#toggle-header-menu` anchors to the grey bar and
+not to `<header>` (which also contains `#toolbar`); `#document-top` is
+`box-sizing: border-box` so its 64px side paddings do not shift the centred
+menu row right by 64px. Pinned by `test/headerbar-collapse.test.ts` and
+`test/e2e/header-collapse.spec.ts`.
+
 ## Notes
 
 - This package depends on `@fiduswriter/document` for the document model and

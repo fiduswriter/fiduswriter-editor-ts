@@ -14,17 +14,13 @@
 
 #margin-box-header {
     position: sticky;
-    top: 225px;
+    top: var(--fw-toolbar-bottom, 225px);
     z-index: 100;
     display: flex;
     align-items: stretch;
     width: 220px;
     margin-left: -3px;
     gap: 4px;
-}
-
-.fw-editor.header-closed #margin-box-header {
-    top: 72px;
 }
 
 /* Dark icon bar holding the navigator (grid) toggle and the always-visible

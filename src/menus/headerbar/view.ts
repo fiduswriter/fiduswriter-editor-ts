@@ -869,7 +869,7 @@ export class HeaderbarView {
         // A host-supplied logo replaces the editor's own fox branding. Without
         // one, the fox face is shown centred above the path line.
         const logo = this.editor.app.settings.LOGO_URL
-        const logoHTML = `<img id="document-logo" src="${escapeText(
+        const logoHTML = `<img id="document-logo"${collapsed ? ' class="fw-hide"' : ""} src="${escapeText(
             logo || staticUrl("img/fidus_face.avif")
         )}" alt="${escapeText(gettext("Fidus Writer"))}" />`
         // The fox-face background on the title is the editor's own branding; a
@@ -887,6 +887,7 @@ export class HeaderbarView {
         return `<div>
             <button id="toggle-header-menu" type="button"
                 aria-label="${gettext("Open/close header menu")}"
+                aria-expanded="${collapsed ? "false" : "true"}"
                 title="${gettext("Open/close header menu")}">
                 <i class="fa-solid fa-angle-double-${collapsed ? "down" : "up"}"></i>
             </button>

@@ -114,8 +114,17 @@ body.fw-editor #toolbar {
     border-bottom: 1px solid var(--editor-header-border-color);
 }
 
+/* <header> wraps both the grey header bar (#headerbar) and #toolbar. Anchor
+   absolutely positioned header chrome (#toggle-header-menu,
+   #close-document-top) to #headerbar so the collapse toggle sits in the grey
+   bar beside the menu pills rather than down at the bottom of #toolbar. */
+#headerbar {
+    position: relative;
+}
+
 #document-top {
     position: relative;
+    box-sizing: border-box;
     display: flex;
     align-items: flex-start;
     justify-content: center;
@@ -161,8 +170,10 @@ body.fw-editor #toolbar {
     cursor: text;
 }
 
-/* The id-based display:flex above outranks the generic .fw-hide, so the
-   collapsed state needs a matching id selector to hide the row. */
+/* The id-based selectors above outrank the generic .fw-hide, so the
+   collapsed state needs matching id selectors to hide logo, path row and
+   document heading (design 5 board 48 "header klein"). */
+#document-logo.fw-hide,
 #document-path-row.fw-hide,
 #document-heading.fw-hide {
     display: none;
@@ -525,6 +536,37 @@ body.fw-editor #toolbar {
 
 #header-navigation span.deactivated {
     text-decoration: line-through;
+}
+
+/* Collapsed header (design 5 board 48 "header klein"): a slim 80px grey bar
+   holding only the centred pill menu row, with collapse toggle, close button
+   and collaborator avatars aligned on the same vertical centre. Logo, path
+   row and heading are hidden via .fw-hide in getHeaderHTML(). */
+.fw-editor.header-closed #document-top {
+    min-height: 80px;
+    padding: 0 64px;
+    align-items: center;
+}
+
+.fw-editor.header-closed #document-top-center {
+    gap: 0;
+}
+
+.fw-editor.header-closed #header-navigation {
+    margin: 0;
+}
+
+.fw-editor.header-closed #toggle-header-menu {
+    top: 20px;
+    bottom: auto;
+}
+
+.fw-editor.header-closed #close-document-top {
+    top: 20px;
+}
+
+.fw-editor.header-closed #connected-collaborators {
+    top: calc(var(--fw-fixed-top-offset, 0px) + 22px);
 }
 
 #header-navigation span.fw-disabled,
