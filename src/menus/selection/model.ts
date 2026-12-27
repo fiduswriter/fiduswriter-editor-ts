@@ -123,6 +123,7 @@ export const selectionMenuModel = (): {content: MenuItem[]} => ({
             type: "button",
             title: gettext("Accept all in selection"),
             icon: "check-double",
+            class: () => "fw-green",
             action: (editor: Editor) =>
                 acceptAll(
                     editor.currentView,
@@ -140,6 +141,7 @@ export const selectionMenuModel = (): {content: MenuItem[]} => ({
             type: "button",
             title: gettext("Reject all in selection"),
             icon: "trash",
+            class: () => "fw-green",
             action: (editor: Editor) =>
                 rejectAll(
                     editor.currentView,

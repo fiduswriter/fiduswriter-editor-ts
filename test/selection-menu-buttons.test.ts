@@ -37,11 +37,14 @@ describe("selection menu inline button styling", () => {
         expect(model.content[1].class?.({} as never)).toBe("fw-green")
     })
 
-    test("Track accept/reject items do not override button variant", () => {
+    test("all selection menu buttons use fw-green variant", () => {
+        expect(model.content[0].icon).toBe("comment")
+        expect(model.content[1].icon).toBe("anchor")
         expect(model.content[2].icon).toBe("check-double")
         expect(model.content[3].icon).toBe("trash")
-        expect(model.content[2].class).toBeUndefined()
-        expect(model.content[3].class).toBeUndefined()
+        for (const item of model.content) {
+            expect(item.class?.({} as never)).toBe("fw-green")
+        }
     })
 
     test("getButtonHTML renders fw-green without fw-light for brand items and fw-light default otherwise", () => {
@@ -61,8 +64,10 @@ describe("selection menu inline button styling", () => {
         expect(greenHtml).toContain("fw-green")
         expect(greenHtml).not.toContain("fw-light")
 
-        const lightHtml = view.getButtonHTML(model.content[2])
-        expect(lightHtml).toContain("fw-light")
-        expect(lightHtml).not.toContain("fw-green")
+        // All selection menu items share the fw-green variant now; verify the
+        // Accept-all button renders green as well.
+        const acceptHtml = view.getButtonHTML(model.content[2])
+        expect(acceptHtml).toContain("fw-green")
+        expect(acceptHtml).not.toContain("fw-light")
     })
 })
