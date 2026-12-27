@@ -5,6 +5,7 @@ import type {Selection} from "prosemirror-state"
 import type {EditorView} from "prosemirror-view"
 
 import {cancelPromise, findTarget} from "fwtoolkit"
+import {getBoxFromTarget} from "./box_lookup.js"
 import {READ_ONLY_ROLES} from "../index.js"
 import {
     getCommentDuringCreationDecoration,
@@ -196,7 +197,9 @@ export class ModMarginboxes {
 
     bindEvents() {
         // Bind all the click events related to the margin box filter
-        this.editor.dom.addEventListener("click", async event => {
+        const handleMarginBoxClick = async (
+            event: MouseEvent
+        ): Promise<void> => {
             const el: {target?: Element | null} = {}
             const showMoreButton = this.findShowMoreButton(event)
             switch (true) {
@@ -386,13 +389,10 @@ export class ModMarginboxes {
                 }
                 case findTarget(event, ".margin-box.track.inactive", el): {
                     const target = el.target as HTMLElement | null | undefined
-                    let boxNumber = 0
-                    let seekItem: Element | null | undefined = target
-                    while (seekItem?.previousElementSibling) {
-                        boxNumber += 1
-                        seekItem = seekItem.previousElementSibling
+                    const box = getBoxFromTarget(this.marginBoxes, target)
+                    if (!box) {
+                        break
                     }
-                    const box = this.marginBoxes[boxNumber]
                     switch (box.type) {
                         case "insertion":
                         case "deletion":
@@ -414,6 +414,12 @@ export class ModMarginboxes {
                     this.closeAllLongComments()
                     break
             }
+        }
+
+        this.editor.dom.addEventListener("click", event => {
+            void handleMarginBoxClick(event as MouseEvent).catch(err => {
+                console.error("Margin box click handler failed:", err)
+            })
         })
 
         this.editor.dom.addEventListener(

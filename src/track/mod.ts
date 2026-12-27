@@ -1,4 +1,5 @@
 import {findTarget} from "fwtoolkit"
+import {getBoxIndexFromTarget} from "../marginboxes/box_lookup.js"
 import type {EditorView} from "prosemirror-view"
 
 import {
@@ -34,18 +35,18 @@ export class ModTrack {
             const el: {target?: HTMLElement} = {}
             switch (true) {
                 case findTarget(event, ".track-accept", el): {
-                    let boxNumber = 0
-                    let seekItem = el.target?.closest(".margin-box")
-                    while (seekItem?.previousElementSibling) {
-                        boxNumber += 1
-                        seekItem =
-                            seekItem.previousElementSibling as HTMLElement
+                    const boxIndex = getBoxIndexFromTarget(el.target)
+                    const box =
+                        boxIndex !== undefined
+                            ? (
+                                  this.editor.mod.marginboxes as {
+                                      marginBoxes: MarginBox[]
+                                  }
+                              ).marginBoxes[boxIndex]
+                            : undefined
+                    if (!box) {
+                        break
                     }
-                    const box = (
-                        this.editor.mod.marginboxes as {
-                            marginBoxes: MarginBox[]
-                        }
-                    ).marginBoxes[boxNumber]
                     accept(
                         (el.target as HTMLElement).dataset.type as string,
                         box.pos,
@@ -62,7 +63,7 @@ export class ModTrack {
                         this.editor.mod.marginboxes as {
                             marginBoxes: MarginBox[]
                         }
-                    ).marginBoxes[boxNumber]
+                    ).marginBoxes[boxIndex ?? -1]
                     if (newBox) {
                         ;(this.editor.mod.track as ModTrack).activateTrack(
                             newBox.view,
@@ -73,18 +74,18 @@ export class ModTrack {
                     break
                 }
                 case findTarget(event, ".track-reject", el): {
-                    let boxNumber = 0
-                    let seekItem = el.target?.closest(".margin-box")
-                    while (seekItem?.previousElementSibling) {
-                        boxNumber += 1
-                        seekItem =
-                            seekItem.previousElementSibling as HTMLElement
+                    const boxIndex = getBoxIndexFromTarget(el.target)
+                    const box =
+                        boxIndex !== undefined
+                            ? (
+                                  this.editor.mod.marginboxes as {
+                                      marginBoxes: MarginBox[]
+                                  }
+                              ).marginBoxes[boxIndex]
+                            : undefined
+                    if (!box) {
+                        break
                     }
-                    const box = (
-                        this.editor.mod.marginboxes as {
-                            marginBoxes: MarginBox[]
-                        }
-                    ).marginBoxes[boxNumber]
                     reject(
                         (el.target as HTMLElement).dataset.type as string,
                         box.pos,
@@ -101,7 +102,7 @@ export class ModTrack {
                         this.editor.mod.marginboxes as {
                             marginBoxes: MarginBox[]
                         }
-                    ).marginBoxes[boxNumber]
+                    ).marginBoxes[boxIndex ?? -1]
                     if (newBox) {
                         ;(this.editor.mod.track as ModTrack).activateTrack(
                             newBox.view,

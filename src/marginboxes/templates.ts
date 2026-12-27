@@ -697,7 +697,7 @@ export const marginBoxesTemplate = ({
     filterOptions: MarginBoxFilterOptions
 }) =>
     `<div id="margin-box-container"><div>${marginBoxes
-        .map(mBox => {
+        .map((mBox, mBoxIndex) => {
             let returnValue = ""
             switch (mBox.type) {
                 case "comment":
@@ -737,7 +737,12 @@ export const marginBoxesTemplate = ({
                 default:
                     break
             }
-            return returnValue
+            // Stamp the index into marginBoxes so click handlers can resolve
+            // the exact box by identity, never by counting DOM siblings.
+            return returnValue.replace(
+                /^(\s*)<([a-zA-Z][\w-]*)/,
+                `$1<$2 data-mbox-index="${mBoxIndex}"`
+            )
         })
         .join("")}</div></div>`
 
